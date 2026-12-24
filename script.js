@@ -47,7 +47,24 @@ const CONFIG = {
     'Hộp quà từ ông già Noel rơi xuống cho Trà My nè! 🎁',
     'Bắt được xe tuần lộc rồi! Chúc em một đêm kỳ diệu ✨',
     'Mưa trái tim và may mắn đang bay tới em đó 💖'
-  ]
+  ],
+
+  kittyMessages: {
+    left: [
+      'Meow~ Kitty chúc Trà My Giáng Sinh ngọt ngào nhất quả đất 🎀',
+      'Bé Kitty tặng em một ngôi sao may mắn nè ⭐💖',
+      'Trà My hôm nay xinh như công chúa luôn đó 🎀✨'
+    ],
+    right: [
+      'Kitty pha cacao nóng giữ ấm cho Trà My nè ☕💗',
+      'Trời lạnh nhớ mặc ấm nhé cục cưng ơi 🧣💖',
+      'Ôm bé Kitty một cái cho ấm lòng nào 🎀'
+    ],
+    peek: [
+      'Meow~ Mở lá thư tay bên dưới đi nè Trà My ơi 💌🎀',
+      'Anh viết nhiều điều dễ thương trong thư lắm đó 💖'
+    ]
+  }
 };
 
 const $ = (sel, parent = document) => parent.querySelector(sel);
@@ -1274,6 +1291,29 @@ const lanternController = (() => {
     fx.firework(rect.left + rect.width / 2, rect.top + rect.height / 2);
     musicBox.playBell(1046.5, 1.1, 0.06);
     showToast(`Mặt trăng gửi lời chúc ngủ ngon đến ${CONFIG.recipientName} 🌙`);
+  });
+
+  // Tương tác với các bé Hello Kitty dễ thương
+  const kittyBindings = [
+    ['#kitty-left', 'left', 783.99],
+    ['#kitty-right', 'right', 880.0],
+    ['#kitty-peek', 'peek', 987.77]
+  ];
+  kittyBindings.forEach(([selector, key, note]) => {
+    const el = $(selector);
+    let msgIdx = 0;
+    el?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      el.classList.remove('hop');
+      void el.offsetWidth;
+      el.classList.add('hop');
+      const rect = el.getBoundingClientRect();
+      fx.burst(rect.left + rect.width / 2, rect.top + rect.height / 3, 18);
+      musicBox.playChime([note, note * 1.25, note * 1.5]);
+      const list = CONFIG.kittyMessages[key] || ['Meow~ Chúc Trà My Giáng Sinh vui vẻ 🎀'];
+      showToast(list[msgIdx % list.length], 2900);
+      msgIdx++;
+    });
   });
 })();
 
