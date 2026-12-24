@@ -22,10 +22,10 @@ const CONFIG = {
   ornamentMessages: [
     { badge: 'Quả châu 1 · Nụ cười', text: 'Trà My ơi, nụ cười của em còn ấm áp hơn cả ánh đèn dây Giáng Sinh đêm nay nữa đó!' },
     { badge: 'Quả châu 2 · Bình an', text: 'Chúc em lúc nào cũng bình an, nhẹ nhàng và chẳng bao giờ phải muộn phiền một mình.' },
-    { badge: 'Quả châu 3 · Dịu dàng', text: 'Điều anh thích nhất ở Trà My là sự dịu dàng và chân thành trong từng điều nhỏ bé.' },
+    { badge: 'Quả châu 3 · Dịu dàng', text: 'Điều anh thích nhất ở em là việc em để ý những thứ nhỏ nhặt của anh và quan tâm anh.' },
     { badge: 'Quả châu 4 · Rạng rỡ', text: 'Mùa đông có thể lạnh, nhưng chỉ cần nhìn thấy em là cả bầu trời lại sáng bừng.' },
     { badge: 'Quả châu 5 · Ngọt ngào', text: 'Nếu có một món quà Giáng Sinh quý nhất trên đời, chắc chắn đó là được gặp em.' },
-    { badge: 'Quả châu 6 · Mơ ước', text: 'Chúc mọi dự định của Trà My trong năm mới đều nở hoa thật đẹp nhé!' },
+    { badge: 'Quả châu 6 · Mơ ước', text: 'Chúc mọi dự định của em trong năm mới đều nở hoa thật đẹp nhé!' },
     { badge: 'Quả châu 7 · Kỷ niệm', text: 'Cảm ơn em đã ở đây để mỗi ngày của anh đều có thêm lý do để mỉm cười.' },
     { badge: 'Quả châu 8 · Lời hứa', text: 'Đông này lạnh lắm, có gì cứ kể anh nghe — vai anh luôn sẵn sàng cho em tựa.' }
   ],
