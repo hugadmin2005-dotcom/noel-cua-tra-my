@@ -6,7 +6,7 @@
   --aurora-mint: #53e3c6;
   --aurora-violet: #9f79ff;
   --text-main: #f8f5ef;
-  --text-soft: rgba(248, 245, 239, 0.8);
+  --text-soft: rgba(248, 245, 239, 0.82);
   --glass-bg: rgba(12, 22, 48, 0.56);
   --glass-border: rgba(245, 210, 125, 0.3);
   --shadow-glow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 0 28px rgba(245, 210, 125, 0.14);
@@ -46,8 +46,8 @@ body.modal-open {
   z-index: 0;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 95% 58% at 50% 0%, #1a3063 0%, transparent 65%),
-    linear-gradient(180deg, #050a1b 0%, #0a1636 48%, #14224a 78%, #221d42 100%);
+    radial-gradient(ellipse 95% 58% at 50% 0%, #1a3166 0%, transparent 65%),
+    linear-gradient(180deg, #040919 0%, #0a1636 48%, #13224a 78%, #201c42 100%);
   pointer-events: none;
 }
 
@@ -134,17 +134,17 @@ body.modal-open {
   bottom: 0;
   left: -10%;
   width: 120%;
-  height: 36vh;
-  background: radial-gradient(ellipse at 50% 100%, rgba(210, 230, 255, 0.2), rgba(245, 210, 125, 0.1) 42%, transparent 72%);
+  height: 38vh;
+  background: radial-gradient(ellipse at 50% 100%, rgba(200, 226, 255, 0.22), rgba(245, 210, 125, 0.1) 42%, transparent 72%);
 }
 
 /* ===== MOON & SANTA ===== */
 .moon {
   position: fixed;
-  top: calc(env(safe-area-inset-top, 0px) + 64px);
-  right: 20px;
-  width: 54px;
-  height: 54px;
+  top: calc(env(safe-area-inset-top, 0px) + 164px);
+  right: 16px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: none;
   padding: 0;
@@ -157,9 +157,9 @@ body.modal-open {
 
 .moon:active { transform: scale(1.12); }
 .moon-crater { position: absolute; border-radius: 50%; background: rgba(186, 146, 72, 0.18); }
-.crater-1 { width: 11px; height: 11px; top: 13px; left: 15px; }
-.crater-2 { width: 8px; height: 8px; top: 30px; left: 26px; }
-.crater-3 { width: 6px; height: 6px; top: 18px; left: 35px; }
+.crater-1 { width: 11px; height: 11px; top: 12px; left: 14px; }
+.crater-2 { width: 8px; height: 8px; top: 29px; left: 25px; }
+.crater-3 { width: 6px; height: 6px; top: 18px; left: 34px; }
 
 .santa-sleigh {
   position: fixed;
@@ -186,38 +186,8 @@ body.modal-open {
   100% { transform: translate3d(calc(115vw + 310px), -14px, 0) rotate(2deg); }
 }
 
-/* ===== SNOWBANK ACCUMULATION ===== */
-.snowbank {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 110px;
-  z-index: 5;
-  pointer-events: none;
-}
-
-.snowbank-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  filter: drop-shadow(0 -6px 18px rgba(210, 232, 255, 0.25));
-}
-
-/* Growing snow layer along bottom edge */
-.snow-pile-bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 12px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(218, 234, 255, 0.98));
-  transition: height 1.2s ease;
-}
-
-/* ===== CANVASES & FX LAYERS ===== */
+/* ===== PHYSICS SNOW & GROUND ACCUMULATION CANVASES ===== */
+#snow-ground-canvas,
 #snow-canvas,
 #sparkle-canvas {
   position: fixed;
@@ -226,7 +196,9 @@ body.modal-open {
   height: 100%;
   pointer-events: none;
 }
-#snow-canvas { z-index: 6; }
+
+#snow-ground-canvas { z-index: 9; }
+#snow-canvas { z-index: 16; }
 #sparkle-canvas { z-index: 30; }
 
 .lantern-sky,
@@ -274,7 +246,7 @@ body.modal-open {
 .sky-lantern {
   position: absolute;
   bottom: -110px;
-  width: 118px;
+  width: 116px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -319,20 +291,11 @@ body.modal-open {
 }
 
 @keyframes floatLantern {
-  0% {
-    transform: translate3d(0, 0, 0) scale(0.76) rotate(-2deg);
-    opacity: 0;
-  }
+  0% { transform: translate3d(0, 0, 0) scale(0.76) rotate(-2deg); opacity: 0; }
   8% { opacity: 0.96; }
-  50% {
-    transform: translate3d(var(--drift-x, 30px), -58vh, 0) scale(0.94) rotate(3deg);
-    opacity: 0.96;
-  }
+  50% { transform: translate3d(var(--drift-x, 30px), -58vh, 0) scale(0.94) rotate(3deg); opacity: 0.96; }
   92% { opacity: 0.85; }
-  100% {
-    transform: translate3d(calc(var(--drift-x, 30px) * -0.5), -126vh, 0) scale(0.6) rotate(-2deg);
-    opacity: 0;
-  }
+  100% { transform: translate3d(calc(var(--drift-x, 30px) * -0.5), -126vh, 0) scale(0.6) rotate(-2deg); opacity: 0; }
 }
 
 /* ===== TOP HUD ===== */
@@ -432,7 +395,7 @@ body.modal-open {
 @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes crystalBob { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 
-/* ===== CINEMATIC OPENING INTRO ("Dành tặng em - Trà My") ===== */
+/* ===== CINEMATIC OPENING INTRO ===== */
 .intro-overlay {
   position: fixed;
   inset: 0;
@@ -460,14 +423,8 @@ body.modal-open {
 
 .intro-overlay.opened .curtain-left { transform: translateX(-105%); }
 .intro-overlay.opened .curtain-right { transform: translateX(105%); }
-.intro-overlay.opened .intro-card {
-  opacity: 0;
-  transform: scale(1.08) translateY(-12px);
-}
-.intro-overlay.opened {
-  visibility: hidden;
-  pointer-events: none;
-}
+.intro-overlay.opened .intro-card { opacity: 0; transform: scale(1.08) translateY(-12px); }
+.intro-overlay.opened { visibility: hidden; pointer-events: none; }
 
 .intro-card {
   position: relative;
@@ -516,10 +473,7 @@ body.modal-open {
   animation: sealPulse 2.4s ease-in-out infinite;
 }
 
-.intro-seal-icon {
-  font-size: 30px;
-  color: #7d1527;
-}
+.intro-seal-icon { font-size: 30px; color: #7d1527; }
 
 @keyframes sealPulse {
   0%, 100% { transform: scale(1); }
@@ -568,17 +522,12 @@ body.modal-open {
   animation: floatSoft 2.6s ease-in-out infinite alternate;
 }
 
-@keyframes floatSoft {
-  from { transform: translateY(0); }
-  to { transform: translateY(-5px); }
-}
-
-.intro-open-btn {
-  width: 100%;
-}
+@keyframes floatSoft { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+.intro-open-btn { width: 100%; }
 
 /* ===== BUTTONS & GLASS ===== */
 .glass-card {
+  position: relative;
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   border-radius: 22px;
@@ -606,7 +555,6 @@ body.modal-open {
   gap: 8px;
   transition: transform 0.2s ease;
 }
-
 .gold-btn:active { transform: scale(0.96); }
 
 .ghost-btn {
@@ -619,18 +567,13 @@ body.modal-open {
   font-size: 12.5px;
   font-weight: 500;
   color: var(--champagne-bright);
-  background: rgba(12, 22, 48, 0.6);
+  background: rgba(12, 22, 48, 0.62);
   border: 1px solid rgba(245, 210, 125, 0.36);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   transition: transform 0.2s ease, background 0.2s ease;
 }
-
-.ghost-btn:active {
-  transform: scale(0.95);
-  background: rgba(245, 210, 125, 0.2);
-}
-
+.ghost-btn:active { transform: scale(0.95); background: rgba(245, 210, 125, 0.2); }
 .small-btn { font-size: 12px; padding: 7px 12px; }
 
 /* ===== MAIN LAYOUT ===== */
@@ -641,17 +584,17 @@ body.modal-open {
   max-width: 460px;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top, 0px) + 66px) 16px calc(env(safe-area-inset-bottom, 0px) + 104px);
+  padding: calc(env(safe-area-inset-top, 0px) + 64px) 16px calc(env(safe-area-inset-bottom, 0px) + 92px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .hero-section {
   text-align: center;
-  padding: 2px 4px 0;
+  padding: 0 4px;
 }
 
 .hero-kicker {
@@ -660,14 +603,14 @@ body.modal-open {
   text-transform: uppercase;
   color: var(--champagne);
   opacity: 0.92;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
 .hero-title {
-  margin: 0 0 6px;
+  margin: 0 0 5px;
   font-family: var(--font-display);
   font-size: clamp(34px, 10vw, 44px);
-  line-height: 1.1;
+  line-height: 1.08;
   background: linear-gradient(180deg, #fffdf4 0%, #ffe6a3 55%, #f0b74d 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -677,33 +620,32 @@ body.modal-open {
 
 .hero-subtitle {
   margin: 0 auto;
-  max-width: 344px;
-  font-size: 12.5px;
-  line-height: 1.48;
+  max-width: 346px;
+  font-size: 12.2px;
+  line-height: 1.46;
   color: var(--text-soft);
 }
 
-/* ===== CENTERED SWAYING CHRISTMAS TREE ===== */
+/* ===== DETAILED SWAYING CHRISTMAS TREE ===== */
 .tree-section {
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .tree-sway-anchor {
   width: 100%;
-  max-width: 368px;
-  transform-origin: 50% 94%;
+  max-width: 382px;
+  transform-origin: 50% 93%;
   will-change: transform;
-  transition: transform 0.12s ease-out;
 }
 
 .tree-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 400 / 500;
+  aspect-ratio: 420 / 530;
   margin: 0 auto;
   user-select: none;
   touch-action: manipulation;
@@ -711,10 +653,10 @@ body.modal-open {
 
 .tree-ambient-glow {
   position: absolute;
-  inset: 4% 2% 8%;
+  inset: 2% 2% 6%;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 45%, rgba(255, 218, 120, 0.32), rgba(83, 227, 198, 0.1) 48%, transparent 72%);
-  filter: blur(20px);
+  background: radial-gradient(circle at 50% 48%, rgba(255, 222, 132, 0.34), rgba(83, 227, 198, 0.1) 48%, transparent 72%);
+  filter: blur(22px);
   transition: background 0.6s ease;
   pointer-events: none;
 }
@@ -724,7 +666,16 @@ body.modal-open {
   width: 100%;
   height: 100%;
   display: block;
-  filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.48));
+}
+
+.tree-snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
 }
 
 .tree-bulb {
@@ -733,32 +684,42 @@ body.modal-open {
 }
 
 @keyframes bulbTwinkle {
-  0% { opacity: 0.46; transform: scale(0.88); }
-  100% { opacity: 1; transform: scale(1.16); }
+  0% { opacity: 0.42; transform: scale(0.84); }
+  100% { opacity: 1; transform: scale(1.18); }
 }
 
-.tree-snow-caps {
-  filter: drop-shadow(0 2px 6px rgba(215, 236, 255, 0.45));
-  transition: transform 0.8s ease, opacity 0.8s ease;
-}
-
+/* 3D Star Topper */
 .tree-star {
   position: absolute;
-  top: 2.5%;
+  top: 2.2%;
   left: 50%;
   transform: translateX(-50%);
-  width: 66px;
-  height: 66px;
+  width: 72px;
+  height: 72px;
   padding: 0;
   border: none;
   background: transparent;
   cursor: pointer;
   z-index: 12;
-  filter: drop-shadow(0 0 20px rgba(255, 224, 120, 0.96));
+  filter: drop-shadow(0 0 22px rgba(255, 224, 120, 0.96));
   animation: starPulse 2.6s ease-in-out infinite alternate;
 }
 
 .tree-star:active { transform: translateX(-50%) scale(1.22) rotate(14deg); }
+
+.star-rays {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 240, 178, 0.32) 0deg 8deg,
+    transparent 8deg 30deg
+  );
+  filter: blur(2px);
+  animation: spinSlow 18s linear infinite;
+  pointer-events: none;
+}
 
 @keyframes starPulse {
   from { transform: translateX(-50%) scale(0.95); filter: drop-shadow(0 0 14px rgba(255, 214, 102, 0.82)); }
@@ -769,26 +730,27 @@ body.modal-open {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  z-index: 10;
 }
 
 .ornament {
   pointer-events: auto;
   position: absolute;
-  width: 34px;
-  height: 34px;
-  margin-left: -17px;
-  margin-top: -17px;
+  width: 31px;
+  height: 31px;
+  margin-left: -15.5px;
+  margin-top: -15.5px;
   border: none;
   border-radius: 50%;
   padding: 0;
   cursor: pointer;
   transform-origin: 50% -10px;
   box-shadow:
-    inset -4px -5px 10px rgba(0, 0, 0, 0.35),
-    inset 4px 4px 9px rgba(255, 255, 255, 0.6),
-    0 0 14px var(--orn-glow, rgba(255, 215, 130, 0.65));
-  background: radial-gradient(circle at 32% 28%, #ffffff 0%, var(--orn-color, #e03a56) 42%, var(--orn-dark, #7a1024) 100%);
-  z-index: 10;
+    inset -4px -5px 10px rgba(0, 0, 0, 0.42),
+    inset 4px 4px 8px rgba(255, 255, 255, 0.68),
+    0 4px 10px rgba(0, 0, 0, 0.38),
+    0 0 14px var(--orn-glow, rgba(255, 215, 130, 0.68));
+  background: radial-gradient(circle at 30% 26%, #ffffff 0%, var(--orn-color, #e03a56) 38%, var(--orn-dark, #7a1024) 100%);
 }
 
 .ornament::before {
@@ -797,8 +759,8 @@ body.modal-open {
   top: -5px;
   left: 50%;
   transform: translateX(-50%);
-  width: 10px;
-  height: 6px;
+  width: 9px;
+  height: 5px;
   border-radius: 2px;
   background: linear-gradient(90deg, #b8832c, #ffe49a, #b8832c);
 }
@@ -806,11 +768,11 @@ body.modal-open {
 .ornament::after {
   content: '';
   position: absolute;
-  top: -13px;
+  top: -12px;
   left: 50%;
   width: 1.5px;
-  height: 9px;
-  background: rgba(255, 232, 168, 0.72);
+  height: 8px;
+  background: rgba(255, 232, 168, 0.78);
 }
 
 .ornament.opened {
@@ -834,18 +796,19 @@ body.modal-open {
 
 .theme-badge {
   position: absolute;
-  bottom: 2px;
+  bottom: 0;
   left: 50%;
   transform: translateX(-50%);
   font-size: 11px;
   font-weight: 500;
   padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(10, 18, 40, 0.74);
+  background: rgba(10, 18, 40, 0.76);
   border: 1px solid rgba(245, 210, 125, 0.34);
   color: var(--champagne-bright);
   white-space: nowrap;
   pointer-events: none;
+  z-index: 12;
 }
 
 .tree-actions-bar {
@@ -855,7 +818,7 @@ body.modal-open {
   gap: 8px;
 }
 
-/* ===== SINGLE GIFT: HANDWRITTEN LETTER ===== */
+/* ===== SINGLE GIFT: HANDWRITTEN LETTER WITH FROSTED SNOW CAP ===== */
 .letter-gift-section {
   width: 100%;
   display: flex;
@@ -864,8 +827,24 @@ body.modal-open {
 
 .single-gift-card {
   width: 100%;
-  max-width: 344px;
+  max-width: 346px;
   padding: 6px;
+  overflow: visible;
+}
+
+.card-snow-frost {
+  position: absolute;
+  top: -6px;
+  left: 18px;
+  right: 18px;
+  height: 11px;
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse 36% 100% at 22% 55%, #ffffff 0%, #e1eeff 65%, transparent 100%),
+    radial-gradient(ellipse 38% 100% at 54% 48%, #ffffff 0%, #dcebff 68%, transparent 100%),
+    radial-gradient(ellipse 34% 100% at 84% 58%, #ffffff 0%, #dcebff 65%, transparent 100%);
+  filter: drop-shadow(0 2px 4px rgba(160, 200, 245, 0.35));
+  pointer-events: none;
 }
 
 .single-gift-btn {
@@ -1004,38 +983,22 @@ body.modal-open {
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
 }
 
-.single-gift-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.single-gift-kicker {
-  font-size: 10.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--aurora-mint);
-}
-
-.single-gift-title {
-  font-family: var(--font-display);
-  font-size: 26px;
-  line-height: 1.1;
-  color: var(--champagne-bright);
-}
-
-.single-gift-hint {
-  font-size: 12px;
-  color: var(--text-soft);
-}
+.single-gift-meta { display: flex; flex-direction: column; gap: 2px; }
+.single-gift-kicker { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--aurora-mint); }
+.single-gift-title { font-family: var(--font-display); font-size: 26px; line-height: 1.1; color: var(--champagne-bright); }
+.single-gift-hint { font-size: 12px; color: var(--text-soft); }
 
 /* ===== FOOTER ===== */
 .site-footer {
   text-align: center;
   font-size: 12px;
-  color: #1f3354;
+  color: #1c3152;
   font-weight: 500;
-  padding: 4px 8px 0;
+  padding: 4px 12px 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   position: relative;
   z-index: 15;
 }
@@ -1065,10 +1028,7 @@ body.modal-open {
   transition: opacity 0.28s ease, transform 0.28s ease;
 }
 
-.toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* ===== MODALS ===== */
 .modal {
@@ -1120,7 +1080,7 @@ body.modal-open {
   cursor: pointer;
   display: grid;
   place-items: center;
-  z-index: 6;
+  z-index: 8;
 }
 
 .modal-badge {
@@ -1202,13 +1162,7 @@ body.modal-open {
   z-index: 6;
 }
 
-.letter-head {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-bottom: 8px;
-}
-
+.letter-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
 .letter-stamp {
   align-self: flex-end;
   font-size: 11px;
@@ -1218,33 +1172,13 @@ body.modal-open {
   padding: 2px 7px;
   border-radius: 6px;
 }
-
-.letter-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 26px;
-  color: #8f1a2d;
-}
-
-.letter-body {
-  font-size: 13.5px;
-  line-height: 1.68;
-  color: #422620;
-  white-space: pre-line;
-  min-height: 120px;
-}
-
-.letter-signature {
-  margin-top: 12px;
-  text-align: right;
-  font-family: var(--font-display);
-  font-size: 22px;
-  color: #a61e34;
-}
+.letter-title { margin: 0; font-family: var(--font-display); font-size: 26px; color: #8f1a2d; }
+.letter-body { font-size: 13.5px; line-height: 1.68; color: #422620; white-space: pre-line; min-height: 120px; }
+.letter-signature { margin-top: 12px; text-align: right; font-family: var(--font-display); font-size: 22px; color: #a61e34; }
 
 .envelope-pocket {
   position: absolute;
-  inset: 58px 0 0;
+  inset: 78px 0 0;
   border-radius: 0 0 14px 14px;
   z-index: 4;
   pointer-events: none;
@@ -1255,7 +1189,7 @@ body.modal-open {
 
 .envelope-flap {
   position: absolute;
-  top: 58px;
+  top: 78px;
   left: 0;
   right: 0;
   height: 138px;
@@ -1267,14 +1201,11 @@ body.modal-open {
   transition: transform 0.7s ease;
 }
 
-.envelope.open .envelope-flap {
-  transform: rotateX(176deg);
-  z-index: 1;
-}
+.envelope.open .envelope-flap { transform: rotateX(176deg); z-index: 1; }
 
 .envelope-seal {
   position: absolute;
-  top: 162px;
+  top: 182px;
   left: 50%;
   transform: translate(-50%, -50%);
   width: 42px;
@@ -1290,10 +1221,7 @@ body.modal-open {
   transition: opacity 0.35s ease, transform 0.35s ease;
 }
 
-.envelope.open .envelope-seal {
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.5);
-}
+.envelope.open .envelope-seal { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
 
 .letter-controls {
   display: flex;
@@ -1310,6 +1238,7 @@ body.modal-open {
   .stars-near,
   .santa-sleigh,
   .tree-star,
+  .star-rays,
   .tree-bulb,
   .intro-seal {
     animation: none;

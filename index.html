@@ -68,31 +68,12 @@
   <div id="drop-layer" class="drop-layer" aria-hidden="true"></div>
   <div id="ripple-layer" class="ripple-layer" aria-hidden="true"></div>
 
-  <!-- Canvases: Multi-layer Snow & Sparkle Trail -->
+  <!-- Physical Snow Canvases: Falling Physics + Ground Heightmap Accumulation + Sparkles -->
+  <canvas id="snow-ground-canvas" aria-hidden="true"></canvas>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
   <canvas id="sparkle-canvas" aria-hidden="true"></canvas>
 
-  <!-- Bottom Snowdrift / Snow Accumulation Bank -->
-  <div class="snowbank" aria-hidden="true">
-    <svg viewBox="0 0 1200 180" preserveAspectRatio="none" class="snowbank-svg">
-      <defs>
-        <linearGradient id="driftBack" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#dbeaff" stop-opacity="0.7"/>
-          <stop offset="100%" stop-color="#9cb7de" stop-opacity="0.88"/>
-        </linearGradient>
-        <linearGradient id="driftFront" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
-          <stop offset="55%" stop-color="#e5f0ff" stop-opacity="0.98"/>
-          <stop offset="100%" stop-color="#c3d7f2" stop-opacity="1"/>
-        </linearGradient>
-      </defs>
-      <path d="M0,78 C190,26 360,104 600,58 C840,12 1030,92 1200,48 L1200,180 L0,180 Z" fill="url(#driftBack)"/>
-      <path d="M0,108 C170,66 390,136 620,88 C860,40 1060,118 1200,82 L1200,180 L0,180 Z" fill="url(#driftFront)"/>
-    </svg>
-    <div id="snow-pile-bar" class="snow-pile-bar"></div>
-  </div>
-
-  <!-- Top HUD: Crystal Ball Music Toggle -->
+  <!-- Top HUD -->
   <div class="hud-top">
     <div id="status-pill" class="status-pill">
       <span class="pill-dot"></span>
@@ -139,118 +120,115 @@
     <header class="hero-section">
       <div class="hero-kicker">Giáng Sinh An Lành · 24/12</div>
       <h1 class="hero-title" id="hero-title">Dành tặng em, Trà My!</h1>
-      <p class="hero-subtitle" id="hero-subtitle">Nghiêng điện thoại để cây thông lắc lư · Chạm sao &amp; quả châu để nhận bất ngờ&nbsp;✨</p>
+      <p class="hero-subtitle" id="hero-subtitle">Nghiêng điện thoại để cây thông lắc lư &amp; tuyết bay theo gió · Chạm sao &amp; quả châu nhé&nbsp;✨</p>
     </header>
 
-    <!-- Centered Lush Christmas Tree with Snow Accumulation & Tilt Sway -->
-    <section class="tree-section" aria-label="Cây thông Noel ở giữa màn hình">
+    <!-- Ultra-Detailed Centered Christmas Tree with Real Branch Snow Accumulation & Spring Sway -->
+    <section class="tree-section" aria-label="Cây thông Noel chi tiết ở giữa màn hình">
       <div class="tree-sway-anchor" id="tree-sway-anchor">
         <div class="tree-stage" id="tree-stage">
           <div class="tree-ambient-glow" id="tree-ambient-glow"></div>
 
-          <svg id="christmas-tree" class="tree-svg" viewBox="0 0 400 500" role="img" aria-label="Cây thông Noel đọng tuyết lấp lánh">
+          <!-- Ultra-detailed Botanical SVG Christmas Tree (rendered procedurally + rich base layers) -->
+          <svg id="christmas-tree" class="tree-svg" viewBox="0 0 420 530" role="img" aria-label="Cây thông Noel nhiều tầng lá kim phủ tuyết lấp lánh">
             <defs>
-              <linearGradient id="pineTier1" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#278c73"/>
-                <stop offset="55%" stop-color="#145c4b"/>
-                <stop offset="100%" stop-color="#0b382d"/>
-              </linearGradient>
-              <linearGradient id="pineTier2" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#1f7b65"/>
-                <stop offset="55%" stop-color="#114f40"/>
-                <stop offset="100%" stop-color="#092f26"/>
-              </linearGradient>
-              <linearGradient id="pineTier3" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#1b6f5b"/>
-                <stop offset="55%" stop-color="#0d4437"/>
-                <stop offset="100%" stop-color="#072720"/>
-              </linearGradient>
-              <linearGradient id="pineTier4" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#166250"/>
-                <stop offset="55%" stop-color="#0a392e"/>
-                <stop offset="100%" stop-color="#051f1a"/>
-              </linearGradient>
+              <!-- Trunk bark gradient -->
               <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#3b2016"/>
-                <stop offset="48%" stop-color="#70402d"/>
-                <stop offset="100%" stop-color="#2f180f"/>
+                <stop offset="0%" stop-color="#29140c"/>
+                <stop offset="32%" stop-color="#5c3321"/>
+                <stop offset="56%" stop-color="#78452f"/>
+                <stop offset="80%" stop-color="#452417"/>
+                <stop offset="100%" stop-color="#22100a"/>
               </linearGradient>
-              <linearGradient id="snowCapGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="70%" stop-color="#e4f0ff"/>
-                <stop offset="100%" stop-color="#b8d1f0"/>
+              <!-- Deep inner pine core shadow -->
+              <linearGradient id="corePine" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0b362b"/>
+                <stop offset="55%" stop-color="#06221b"/>
+                <stop offset="100%" stop-color="#031410"/>
               </linearGradient>
+              <!-- Metallic gold garland -->
               <linearGradient id="goldRibbon" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#e8a93e"/>
-                <stop offset="50%" stop-color="#fff1bf"/>
-                <stop offset="100%" stop-color="#e09a34"/>
+                <stop offset="0%" stop-color="#c9872b"/>
+                <stop offset="28%" stop-color="#ffe79e"/>
+                <stop offset="52%" stop-color="#fff8dc"/>
+                <stop offset="76%" stop-color="#f2be5c"/>
+                <stop offset="100%" stop-color="#bd7d24"/>
               </linearGradient>
+              <!-- Soft snow base cushion -->
               <radialGradient id="baseSnowPool" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
-                <stop offset="55%" stop-color="#cfe2ff" stop-opacity="0.65"/>
-                <stop offset="100%" stop-color="#a8c6f0" stop-opacity="0"/>
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+                <stop offset="52%" stop-color="#d8e9ff" stop-opacity="0.72"/>
+                <stop offset="85%" stop-color="#9cb9e3" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#9cb9e3" stop-opacity="0"/>
               </radialGradient>
+              <!-- Soft under-tree cast shadow -->
+              <radialGradient id="treeCastShadow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#0a1630" stop-opacity="0.58"/>
+                <stop offset="68%" stop-color="#0f2347" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#0f2347" stop-opacity="0"/>
+              </radialGradient>
+              <!-- Filter for warm light bloom -->
+              <filter id="warmBloom" x="-45%" y="-45%" width="190%" height="190%">
+                <feGaussianBlur stdDeviation="3.6" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
             </defs>
 
-            <!-- Soft Snow Cushion under Tree -->
-            <ellipse cx="200" cy="462" rx="178" ry="34" fill="url(#baseSnowPool)"/>
+            <!-- Snow Cushion & Cast Shadow under Tree -->
+            <ellipse cx="210" cy="492" rx="188" ry="34" fill="url(#baseSnowPool)"/>
+            <ellipse cx="210" cy="482" rx="126" ry="18" fill="url(#treeCastShadow)"/>
 
-            <!-- Trunk -->
-            <rect x="174" y="408" width="52" height="58" rx="8" fill="url(#trunkGrad)"/>
-
-            <!-- 4 Fluffy Scalloped Pine Tiers -->
-            <!-- Tier 4 (Bottom) -->
-            <path d="M200 264 L32 418 Q62 436 92 416 Q128 438 164 418 Q200 442 236 418 Q272 438 308 416 Q338 436 368 418 Z" fill="url(#pineTier4)"/>
-            <!-- Tier 3 -->
-            <path d="M200 194 L56 340 Q88 358 118 338 Q158 360 200 340 Q242 360 282 338 Q312 358 344 340 Z" fill="url(#pineTier3)"/>
-            <!-- Tier 2 -->
-            <path d="M200 128 L84 260 Q116 278 148 258 Q174 274 200 262 Q226 274 252 258 Q284 278 316 260 Z" fill="url(#pineTier2)"/>
-            <!-- Tier 1 (Top) -->
-            <path d="M200 58 L116 184 Q146 202 174 184 Q200 198 226 184 Q254 202 284 184 Z" fill="url(#pineTier1)"/>
-
-            <!-- Lush Snow Accumulation Caps on Pine Branches -->
-            <g class="tree-snow-caps" fill="url(#snowCapGrad)">
-              <!-- Tier 1 snow -->
-              <path d="M116 184 Q138 168 158 182 Q178 172 194 184 Q168 196 142 190 Q126 196 116 184 Z" opacity="0.92"/>
-              <path d="M208 184 Q228 170 250 182 Q268 170 284 184 Q266 196 242 190 Q222 196 208 184 Z" opacity="0.92"/>
-              <path d="M168 118 Q186 106 200 116 Q216 106 232 118 Q210 128 188 124 Z" opacity="0.88"/>
-              <!-- Tier 2 snow -->
-              <path d="M84 260 Q110 242 136 258 Q160 248 178 260 Q148 272 118 266 Q98 272 84 260 Z" opacity="0.93"/>
-              <path d="M222 260 Q246 244 270 258 Q294 244 316 260 Q294 273 266 266 Q242 272 222 260 Z" opacity="0.93"/>
-              <!-- Tier 3 snow -->
-              <path d="M56 340 Q86 320 114 338 Q138 326 164 340 Q130 354 96 346 Q74 352 56 340 Z" opacity="0.94"/>
-              <path d="M236 340 Q262 324 288 338 Q314 322 344 340 Q316 353 284 346 Q258 352 236 340 Z" opacity="0.94"/>
-              <!-- Tier 4 snow -->
-              <path d="M32 418 Q64 396 98 416 Q128 402 158 418 Q122 432 82 424 Q54 432 32 418 Z" opacity="0.96"/>
-              <path d="M242 418 Q272 400 302 416 Q334 398 368 418 Q336 432 300 424 Q268 432 242 418 Z" opacity="0.96"/>
-              <path d="M160 420 Q180 408 200 416 Q220 408 240 420 Q218 434 182 434 Z" opacity="0.9"/>
+            <!-- Detailed Trunk with Bark Texture -->
+            <g id="tree-trunk">
+              <path d="M188 416 L232 416 L240 486 Q210 496 180 486 Z" fill="url(#trunkGrad)"/>
+              <path d="M198 424 Q202 452 196 482" stroke="#2c150c" stroke-width="2" fill="none" opacity="0.55"/>
+              <path d="M214 422 Q218 456 212 486" stroke="#8a563c" stroke-width="1.6" fill="none" opacity="0.45"/>
+              <path d="M225 428 Q228 455 231 482" stroke="#26110a" stroke-width="1.8" fill="none" opacity="0.55"/>
+              <!-- Snow hugging trunk base -->
+              <path d="M174 484 Q192 474 210 482 Q228 474 246 484 Q226 496 210 493 Q192 496 174 484 Z" fill="#eef6ff" opacity="0.92"/>
             </g>
 
-            <!-- Champagne Garland Ribbons -->
-            <path d="M142 150 Q200 182 258 144" stroke="url(#goldRibbon)" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.9"/>
-            <path d="M114 228 Q200 268 288 220" stroke="url(#goldRibbon)" stroke-width="5.5" fill="none" stroke-linecap="round" opacity="0.88"/>
-            <path d="M84 306 Q200 356 318 298" stroke="url(#goldRibbon)" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.86"/>
-            <path d="M58 386 Q200 438 342 376" stroke="url(#goldRibbon)" stroke-width="6.5" fill="none" stroke-linecap="round" opacity="0.84"/>
+            <!-- Inner Dark Pine Core (gives 3D fullness behind layered needles) -->
+            <polygon points="210,66 56,436 364,436" fill="url(#corePine)"/>
 
-            <!-- Dynamic Twinkling Fairy Lights -->
+            <!-- Procedural Botanical Foliage, Pine Cones, Ribbons, Beads & Lights injected by JS -->
+            <g id="tree-foliage"></g>
+            <g id="tree-garlands"></g>
+            <g id="tree-pinecones"></g>
             <g id="tree-lights" class="tree-lights"></g>
           </svg>
 
-          <!-- Interactive Star Topper -->
+          <!-- Real Dynamic Branch Snow Accumulation Canvas (sways with the tree!) -->
+          <canvas id="tree-snow-canvas" class="tree-snow-canvas" aria-hidden="true"></canvas>
+
+          <!-- Interactive 3D Star Topper -->
           <button id="tree-star" class="tree-star" type="button" aria-label="Ngôi sao đỉnh cây — Chạm để đổi màu đèn">
-            <svg viewBox="0 0 80 80" aria-hidden="true">
+            <span class="star-rays" aria-hidden="true"></span>
+            <svg viewBox="0 0 90 90" aria-hidden="true">
               <defs>
-                <radialGradient id="starFill" cx="50%" cy="45%" r="55%">
-                  <stop offset="0%" stop-color="#fffce6"/>
-                  <stop offset="50%" stop-color="#ffd96b"/>
-                  <stop offset="100%" stop-color="#e39428"/>
+                <radialGradient id="starCore" cx="50%" cy="46%" r="54%">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="42%" stop-color="#ffe794"/>
+                  <stop offset="82%" stop-color="#ebb042"/>
+                  <stop offset="100%" stop-color="#bd7418"/>
                 </radialGradient>
               </defs>
-              <polygon points="40,3 49,28 76,30 55,47 62,74 40,59 18,74 25,47 4,30 31,28" fill="url(#starFill)" stroke="#fff7d6" stroke-width="2"/>
+              <!-- Outer 8-point subtle rays -->
+              <polygon points="45,4 49,34 79,45 49,56 45,86 41,56 11,45 41,34" fill="#fff4c4" opacity="0.48"/>
+              <!-- Main faceted 5-point star -->
+              <polygon points="45,8 54,32 80,34 60,51 66,77 45,62 24,77 30,51 10,34 36,32" fill="url(#starCore)" stroke="#fff9df" stroke-width="1.6"/>
+              <!-- 3D bevel highlights -->
+              <polygon points="45,8 45,46 54,32" fill="#ffffff" opacity="0.65"/>
+              <polygon points="80,34 45,46 60,51" fill="#c97b18" opacity="0.45"/>
+              <polygon points="24,77 45,46 30,51" fill="#b86b12" opacity="0.4"/>
+              <circle cx="45" cy="46" r="6" fill="#ffffff" opacity="0.88"/>
             </svg>
           </button>
 
-          <!-- 8 Interactive Baubles -->
+          <!-- 8 Glossy Interactive Baubles -->
           <div id="ornaments-layer" class="ornaments-layer"></div>
 
           <!-- Theme Indicator -->
@@ -265,9 +243,10 @@
       </div>
     </section>
 
-    <!-- Single Centerpiece: Hand-written Love Letter (Only Gift Kept!) -->
+    <!-- Single Centerpiece: Hand-written Love Letter -->
     <section class="letter-gift-section" aria-label="Lá thư tay dành tặng Trà My">
       <div class="single-gift-card glass-card">
+        <div class="card-snow-frost" aria-hidden="true"></div>
         <button id="letter-gift-btn" class="gift-box gift-red single-gift-btn" type="button" aria-label="Mở lá thư tay dành tặng Trà My">
           <span class="gift-glow"></span>
           <span class="gift-3d">

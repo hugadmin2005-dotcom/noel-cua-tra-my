@@ -7,11 +7,10 @@ const CONFIG = {
   year: '2026',
 
   heroGreeting: 'Dành tặng em, Trà My!',
-  heroSubtitle: 'Nghiêng điện thoại để cây thông lắc lư · Chạm sao & quả châu để nhận bất ngờ\u00A0✨',
+  heroSubtitle: 'Nghiêng điện thoại để cây thông lắc lư & tuyết bay theo gió · Chạm sao & quả châu nhé\u00A0✨',
 
   introSubtitle: 'Anh gói một bầu trời đầy tuyết, cây thông lấp lánh và những điều dịu dàng nhất để gửi riêng cho em đêm nay…',
 
-  // Nội dung lá thư tay (món quà duy nhất dưới gốc cây)
   letterTitle: 'Gửi Trà My yêu thương,',
   letterLines: [
     'Giáng Sinh lại về rồi, ngoài kia trời se lạnh nhưng lòng anh lại ấm áp vô cùng vì có em ở bên.',
@@ -20,7 +19,6 @@ const CONFIG = {
     'Dù ngoài kia có bao nhiêu mùa đông đi nữa, anh vẫn muốn được cùng em đón thêm thật nhiều mùa Noel ấm áp như thế này!'
   ],
 
-  // 8 lời chúc / lời khen ngọt ngào ẩn trong 8 quả châu trên cây thông
   ornamentMessages: [
     { badge: 'Quả châu 1 · Nụ cười', text: 'Trà My ơi, nụ cười của em còn ấm áp hơn cả ánh đèn dây Giáng Sinh đêm nay nữa đó!' },
     { badge: 'Quả châu 2 · Bình an', text: 'Chúc em lúc nào cũng bình an, nhẹ nhàng và chẳng bao giờ phải muộn phiền một mình.' },
@@ -32,7 +30,6 @@ const CONFIG = {
     { badge: 'Quả châu 8 · Lời hứa', text: 'Đông này lạnh lắm, có gì cứ kể anh nghe — vai anh luôn sẵn sàng cho em tựa.' }
   ],
 
-  // Các câu chúc style Gen Z tự động bay trên đèn trời
   lanternWishes: [
     'Noel không lạnh vì có em slay hết phần thiên hạ ✨',
     'Chúc Trà My mãi xinh, ví dày, deadline nhẹ tênh 💸',
@@ -193,104 +190,858 @@ const musicBox = new MusicBox();
 $('#music-btn')?.addEventListener('click', () => musicBox.toggle());
 
 /* ==========================================================
- *  2. TUYẾT RƠI ĐA LỚP + ĐỌNG TUYẾT DẦN DƯỚI CHÂN MÀN HÌNH
+ *  2. CÂY THÔNG NOEL SIÊU CHI TIẾT (6 TẦNG LÁ KIM + QUẢ THÔNG + ĐÈN)
  * ========================================================== */
-let snowBurstBoost = 0;
+// Định nghĩa 6 tầng tán thông (dùng chung cho SVG lá kim và vật lý đọng tuyết trên cành!)
+const TREE_TIERS = [
+  { yTop: 62,  yBase: 146, halfW: 54,  boughs: 5, dark: '#0c3b2f', mid: '#186652', light: '#2b9479' },
+  { yTop: 112, yBase: 206, halfW: 84,  boughs: 6, dark: '#0a362b', mid: '#165e4b', light: '#25876e' },
+  { yTop: 168, yBase: 270, halfW: 116, boughs: 7, dark: '#093227', mid: '#145846', light: '#217d65' },
+  { yTop: 228, yBase: 336, halfW: 146, boughs: 8, dark: '#082d23', mid: '#12503f', light: '#1d735c' },
+  { yTop: 292, yBase: 404, halfW: 174, boughs: 9, dark: '#07271f', mid: '#0f4738', light: '#196853' },
+  { yTop: 356, yBase: 462, halfW: 196, boughs: 10, dark: '#06221a', mid: '#0c3e31', light: '#155c49' }
+];
 
-(function initSnow() {
-  const canvas = $('#snow-canvas');
-  const pileBar = $('#snow-pile-bar');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
+const treeEngine = (() => {
+  const foliageG = $('#tree-foliage');
+  const garlandsG = $('#tree-garlands');
+  const pineconesG = $('#tree-pinecones');
+  const lightsG = $('#tree-lights');
+  const ornamentsLayer = $('#ornaments-layer');
+  const swayAnchor = $('#tree-sway-anchor');
+  const starBtn = $('#tree-star');
+  const ambientGlow = $('#tree-ambient-glow');
+  const themeBadge = $('#theme-badge');
+
+  // Vẽ 1 chùm cành lá kim có răng cưa tự nhiên (pine frond cluster)
+  function buildFrondPath(cx, cy, tipX, tipY, spread) {
+    const dx = tipX - cx;
+    const dy = tipY - cy;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len;
+    const ny = dx / len;
+
+    const ptsLeft = [];
+    const ptsRight = [];
+    const segs = 5;
+    for (let i = 1; i <= segs; i++) {
+      const t = i / (segs + 1);
+      const bx = cx + dx * t;
+      const by = cy + dy * t;
+      const w = spread * Math.sin(t * Math.PI) * (1 - t * 0.25);
+      // Răng cưa lá kim nhọn ra ngoài
+      const jutX = bx + nx * w + dx * 0.06;
+      const jutY = by + ny * w + dy * 0.06;
+      const inX = bx + nx * (w * 0.42);
+      const inY = by + ny * (w * 0.42);
+      ptsLeft.push(`${jutX.toFixed(1)},${jutY.toFixed(1)}`, `${inX.toFixed(1)},${inY.toFixed(1)}`);
+
+      const jutRX = bx - nx * w + dx * 0.06;
+      const jutRY = by - ny * w + dy * 0.06;
+      const inRX = bx - nx * (w * 0.42);
+      const inRY = by - ny * (w * 0.42);
+      ptsRight.unshift(`${inRX.toFixed(1)},${inRY.toFixed(1)}`, `${jutRX.toFixed(1)},${jutRY.toFixed(1)}`);
+    }
+    return `M${cx.toFixed(1)},${cy.toFixed(1)} L${ptsLeft.join(' L')} L${tipX.toFixed(1)},${tipY.toFixed(1)} L${ptsRight.join(' L')} Z`;
+  }
+
+  // Tạo toàn bộ 6 tầng tán thông chi tiết từ dưới lên trên
+  function buildBotanicalTree() {
+    if (!foliageG) return;
+    let html = '';
+
+    for (let tIdx = TREE_TIERS.length - 1; tIdx >= 0; tIdx--) {
+      const tier = TREE_TIERS[tIdx];
+      const cx = 210;
+      const shadowY = tier.yBase + 10;
+
+      // Bóng đổ mềm dưới mỗi tầng tán tạo chiều sâu 3D
+      html += `<path d="M${cx},${tier.yTop + 14} Q${cx - tier.halfW * 0.6},${tier.yBase} ${cx - tier.halfW * 0.92},${shadowY} Q${cx},${shadowY + 14} ${cx + tier.halfW * 0.92},${shadowY} Q${cx + tier.halfW * 0.6},${tier.yBase} ${cx},${tier.yTop + 14} Z" fill="#031410" opacity="0.58"/>`;
+
+      // Lớp lá nền tối (back fronds)
+      const count = tier.boughs;
+      for (let i = 0; i < count; i++) {
+        const u = count === 1 ? 0 : (i / (count - 1)) * 2 - 1; // -1..1
+        const droop = Math.abs(u) * 14 + (1 - Math.abs(u)) * 18;
+        const tipX = cx + u * tier.halfW * 1.02;
+        const tipY = tier.yBase + droop * 0.42 - Math.abs(u) * 6;
+        const rootX = cx + u * tier.halfW * 0.24;
+        const rootY = tier.yTop + 12 + Math.abs(u) * 16;
+        html += `<path d="${buildFrondPath(rootX, rootY, tipX, tipY, 17 + tIdx * 1.6)}" fill="${tier.dark}"/>`;
+      }
+
+      // Lớp lá giữa (mid rich pine fronds)
+      for (let i = 0; i < count; i++) {
+        const u = count === 1 ? 0 : (i / (count - 1)) * 2 - 1;
+        const tipX = cx + u * tier.halfW * 0.96;
+        const tipY = tier.yBase + (1 - Math.abs(u) * 0.6) * 8 - 4;
+        const rootX = cx + u * tier.halfW * 0.16;
+        const rootY = tier.yTop + 4 + Math.abs(u) * 10;
+        html += `<path d="${buildFrondPath(rootX, rootY, tipX, tipY, 15 + tIdx * 1.4)}" fill="${tier.mid}"/>`;
+      }
+
+      // Lớp lá highlight đầu cành (front sunlit/moonlit needle clusters)
+      const hiCount = Math.max(3, count - 1);
+      for (let i = 0; i < hiCount; i++) {
+        const u = (i / (hiCount - 1)) * 2 - 1;
+        const tipX = cx + u * tier.halfW * 0.84;
+        const tipY = tier.yBase - 8 + (1 - Math.abs(u)) * 10;
+        const rootX = cx + u * tier.halfW * 0.12;
+        const rootY = tier.yTop + 2 + Math.abs(u) * 6;
+        html += `<path d="${buildFrondPath(rootX, rootY, tipX, tipY, 11.5 + tIdx * 1.1)}" fill="${tier.light}" opacity="0.88"/>`;
+      }
+
+      // Chi tiết kim thông mảnh sáng sương ở rìa tán
+      for (let i = 0; i < count + 2; i++) {
+        const u = (i / (count + 1)) * 2 - 1;
+        const x1 = cx + u * tier.halfW * 0.9;
+        const y1 = tier.yBase - 4 + (1 - Math.abs(u)) * 6;
+        const x2 = x1 + u * 8;
+        const y2 = y1 + 6;
+        html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#84d9c0" stroke-width="1.1" stroke-linecap="round" opacity="0.34"/>`;
+      }
+    }
+
+    foliageG.innerHTML = html;
+
+    // Dây kim tuyến ngọc trai vàng champagne rủ tự nhiên (catenary curves)
+    if (garlandsG) {
+      const drapes = [
+        [156, 140, 212, 174, 266, 134],
+        [124, 206, 210, 250, 298, 198],
+        [96, 272, 212, 326, 328, 264],
+        [68, 340, 210, 400, 354, 330],
+        [44, 412, 210, 466, 376, 402]
+      ];
+      let gHtml = '';
+      drapes.forEach(([x1, y1, cx, cy, x2, y2]) => {
+        // Sợi dây vàng chính
+        gHtml += `<path d="M${x1},${y1} Q${cx},${cy} ${x2},${y2}" stroke="url(#goldRibbon)" stroke-width="3.2" fill="none" stroke-linecap="round" opacity="0.88"/>`;
+        // Chuỗi hạt ngọc trai vàng rủ dọc đường cong
+        const beads = 15;
+        for (let b = 0; b <= beads; b++) {
+          const t = b / beads;
+          const bx = (1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * cx + t * t * x2;
+          const by = (1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * cy + t * t * y2 + 4.5;
+          gHtml += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${b % 2 === 0 ? 2.1 : 1.3}" fill="#fff1c2" opacity="0.82"/>`;
+        }
+      });
+      garlandsG.innerHTML = gHtml;
+    }
+
+    // Quả thông nhỏ & chùm quả berry đỏ nhung ẩn giữa tán lá
+    if (pineconesG) {
+      const cones = [
+        [176, 178, -14], [248, 224, 16], [142, 286, -18],
+        [278, 312, 14], [116, 386, -12], [298, 396, 15], [212, 434, 4]
+      ];
+      const berries = [
+        [228, 148], [164, 232], [262, 266], [182, 346], [244, 368], [156, 428], [274, 432]
+      ];
+      let pHtml = '';
+      cones.forEach(([x, y, rot]) => {
+        pHtml += `
+          <g transform="translate(${x},${y}) rotate(${rot})">
+            <ellipse cx="0" cy="0" rx="6.5" ry="9.5" fill="#5e3420"/>
+            <path d="M-5,-4 Q0,-1 5,-4 M-6,0 Q0,3 6,0 M-5,4 Q0,7 5,4" stroke="#996141" stroke-width="1.3" fill="none"/>
+            <ellipse cx="-2" cy="-5" rx="3" ry="1.8" fill="#eef6ff" opacity="0.72"/>
+          </g>`;
+      });
+      berries.forEach(([x, y]) => {
+        pHtml += `
+          <g transform="translate(${x},${y})">
+            <circle cx="-3" cy="2" r="3.4" fill="#d42642"/>
+            <circle cx="3" cy="2" r="3.4" fill="#b81b35"/>
+            <circle cx="0" cy="-2.5" r="3.6" fill="#ec3d59"/>
+            <circle cx="-1" cy="-3.5" r="1" fill="#ffd9e0" opacity="0.85"/>
+          </g>`;
+      });
+      pineconesG.innerHTML = pHtml;
+    }
+  }
+
+  buildBotanicalTree();
+
+  // 4 bảng màu đèn dây (36 bóng phát sáng có hào quang)
+  const themes = [
+    {
+      name: 'Vàng Champagne',
+      colors: ['#fff2ba', '#f7c85c', '#fffbe6', '#ffb766'],
+      glow: 'radial-gradient(circle at 50% 48%, rgba(255, 220, 128, 0.36), rgba(245, 190, 90, 0.1) 50%, transparent 72%)'
+    },
+    {
+      name: 'Hồng Kẹo Ngọt',
+      colors: ['#ff88a4', '#fff0b8', '#ff4f78', '#ffd1dc'],
+      glow: 'radial-gradient(circle at 50% 48%, rgba(255, 118, 152, 0.34), rgba(255, 200, 140, 0.1) 50%, transparent 72%)'
+    },
+    {
+      name: 'Cực Quang Băng',
+      colors: ['#63f2d3', '#a688ff', '#d6f9ff', '#ffe8a3'],
+      glow: 'radial-gradient(circle at 50% 48%, rgba(83, 227, 198, 0.34), rgba(159, 121, 255, 0.14) 50%, transparent 72%)'
+    },
+    {
+      name: 'Lễ Hội Hoàng Gia',
+      colors: ['#ff4f6a', '#ffe38a', '#5ae8c8', '#ffffff'],
+      glow: 'radial-gradient(circle at 50% 48%, rgba(255, 220, 120, 0.34), rgba(224, 58, 86, 0.14) 50%, transparent 72%)'
+    }
+  ];
+
+  const bulbCoords = [
+    [164, 144], [190, 156], [218, 158], [244, 148], [262, 138],
+    [134, 210], [164, 226], [196, 236], [228, 234], [260, 222], [290, 204],
+    [106, 276], [140, 294], [176, 306], [212, 310], [248, 304], [284, 292], [318, 270],
+    [78, 346], [116, 366], [154, 378], [192, 384], [230, 382], [268, 374], [306, 358], [344, 336],
+    [54, 416], [94, 434], [134, 444], [174, 450], [214, 452], [254, 448], [294, 438], [334, 424], [368, 408]
+  ];
+
+  let themeIndex = 0;
+
+  function renderLights() {
+    if (!lightsG) return;
+    const theme = themes[themeIndex];
+    lightsG.innerHTML = bulbCoords.map(([cx, cy], idx) => {
+      const color = theme.colors[idx % theme.colors.length];
+      return `
+        <g class="tree-bulb" style="transform-origin:${cx}px ${cy}px;--twinkle-dur:${1.2 + (idx % 5) * 0.42}s;--twinkle-delay:${(idx % 6) * 0.2}s">
+          <circle cx="${cx}" cy="${cy}" r="11" fill="${color}" opacity="0.22"/>
+          <circle cx="${cx}" cy="${cy}" r="5.5" fill="${color}" opacity="0.45"/>
+          <circle cx="${cx}" cy="${cy}" r="3.1" fill="#ffffff"/>
+          <circle cx="${cx}" cy="${cy}" r="2.2" fill="${color}"/>
+        </g>`;
+    }).join('');
+    if (ambientGlow) ambientGlow.style.background = theme.glow;
+    if (themeBadge) themeBadge.textContent = `Đèn: ${theme.name}`;
+  }
+
+  renderLights();
+
+  starBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    themeIndex = (themeIndex + 1) % themes.length;
+    renderLights();
+    const rect = starBtn.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    const ripple = document.createElement('div');
+    ripple.className = 'shockwave';
+    ripple.style.left = `${cx}px`;
+    ripple.style.top = `${cy}px`;
+    $('#ripple-layer')?.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 1200);
+
+    fx.burst(cx, cy, 24);
+    musicBox.playChime([659.25, 783.99, 987.77, 1318.5]);
+    showToast(`Đã đổi sang đèn "${themes[themeIndex].name}" ✨`);
+  });
+
+  // 8 quả châu thủy tinh bóng loáng
+  const ornamentPositions = [
+    { x: 44, y: 26, color: '#e63b57', dark: '#7c0f24', glow: 'rgba(230,59,87,0.75)' },
+    { x: 58, y: 33, color: '#f7c966', dark: '#a86b15', glow: 'rgba(247,201,102,0.75)' },
+    { x: 35, y: 45, color: '#5be3c6', dark: '#136b5b', glow: 'rgba(91,227,198,0.75)' },
+    { x: 51, y: 49, color: '#ff8da8', dark: '#9e2648', glow: 'rgba(255,141,168,0.75)' },
+    { x: 67, y: 47, color: '#f5d27d', dark: '#9b6414', glow: 'rgba(245,210,125,0.75)' },
+    { x: 28, y: 65, color: '#e63b57', dark: '#7c0f24', glow: 'rgba(230,59,87,0.75)' },
+    { x: 47, y: 69, color: '#b092ff', dark: '#4d2b9c', glow: 'rgba(176,146,255,0.75)' },
+    { x: 71, y: 66, color: '#5be3c6', dark: '#136b5b', glow: 'rgba(91,227,198,0.75)' }
+  ];
+
+  ornamentPositions.forEach((pos, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ornament';
+    btn.style.left = `${pos.x}%`;
+    btn.style.top = `${pos.y}%`;
+    btn.style.setProperty('--orn-color', pos.color);
+    btn.style.setProperty('--orn-dark', pos.dark);
+    btn.style.setProperty('--orn-glow', pos.glow);
+    btn.setAttribute('aria-label', `Quả châu ${idx + 1}`);
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      btn.classList.remove('swinging');
+      void btn.offsetWidth;
+      btn.classList.add('swinging', 'opened');
+
+      const rect = btn.getBoundingClientRect();
+      fx.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
+      musicBox.playBell(698.46 + idx * 55, 0.85, 0.08);
+
+      const msg = CONFIG.ornamentMessages[idx % CONFIG.ornamentMessages.length];
+      $('#ornament-modal-badge').textContent = msg.badge;
+      $('#ornament-modal-title').textContent = `Gửi ${CONFIG.recipientName}`;
+      $('#ornament-modal-text').textContent = msg.text;
+      openModal($('#ornament-modal'));
+    });
+
+    ornamentsLayer?.appendChild(btn);
+  });
+
+  // Lắc lư cây thông bằng bộ dao động lò xo tắt dần vật lý (Spring-Damper Oscillator)
+  let theta = 0;
+  let omega = 0;
+  let targetTilt = 0;
+  let lastGamma = null;
+  let breezeTime = 0;
+
+  window.addEventListener('deviceorientation', (e) => {
+    if (typeof e.gamma === 'number') {
+      const clamped = Math.max(-11, Math.min(11, e.gamma * 0.28));
+      // Nếu nghiêng máy nhanh đột ngột -> rụng tuyết nhẹ từ cành cây!
+      if (lastGamma !== null && Math.abs(e.gamma - lastGamma) > 16) {
+        snowPhysics?.shedFromTree(18);
+      }
+      lastGamma = e.gamma;
+      targetTilt = clamped;
+    }
+  }, { passive: true });
+
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') {
+      const ratio = (e.clientX / window.innerWidth) * 2 - 1;
+      targetTilt = ratio * 3.6;
+    }
+  }, { passive: true });
+
+  function stepSway() {
+    breezeTime += 0.018;
+    const windBreeze = Math.sin(breezeTime) * 1.15 + Math.sin(breezeTime * 2.3) * 0.45;
+    const goal = targetTilt + windBreeze;
+    // F = -k(theta - goal) - c * omega
+    const accel = (goal - theta) * 0.055 - omega * 0.14;
+    omega += accel;
+    theta += omega;
+
+    if (swayAnchor) {
+      swayAnchor.style.transform = `rotate(${theta.toFixed(2)}deg)`;
+    }
+    requestAnimationFrame(stepSway);
+  }
+  stepSway();
+
+  function impulse(strength = 1.9) {
+    omega += strength;
+  }
+
+  return { impulse };
+})();
+
+/* ==========================================================
+ *  3. HỆ THỐNG TUYẾT VẬT LÝ & ĐỌNG TUYẾT THẬT (CÀNH CÂY + MẶT ĐẤT)
+ * ========================================================== */
+const snowPhysics = (() => {
+  const snowCanvas = $('#snow-canvas');
+  const groundCanvas = $('#snow-ground-canvas');
+  const treeSnowCanvas = $('#tree-snow-canvas');
+  const treeStage = $('#tree-stage');
+  if (!snowCanvas || !groundCanvas || !treeSnowCanvas) return null;
+
+  const sCtx = snowCanvas.getContext('2d');
+  const gCtx = groundCanvas.getContext('2d');
+  const tCtx = treeSnowCanvas.getContext('2d');
+
   let width = 0;
   let height = 0;
-  let flakes = [];
-  let wind = 0;
-  let targetWind = 0;
+  let dpr = 1;
+
+  // Heightmap đọng tuyết mặt đất (độ phân giải 3px/cột để siêu mượt 60fps)
+  const COL_W = 3;
+  let cols = 0;
+  let groundHeights = new Float32Array(0);
+  let backHillHeights = new Float32Array(0);
+  let groundDirty = true;
+  let groundSparkles = [];
+
+  // Đọng tuyết thực trên từng tầng cành thông (mỗi tầng có mảng độ dày tuyết riêng!)
+  const TREE_W = 420;
+  const TREE_H = 530;
+  const BRANCH_SEGS = 28;
+  const branchSnow = TREE_TIERS.map((tier, idx) => {
+    const arr = new Float32Array(BRANCH_SEGS);
+    for (let i = 0; i < BRANCH_SEGS; i++) {
+      const u = i / (BRANCH_SEGS - 1);
+      // Phân bố tuyết tự nhiên ban đầu (mỏng ở giữa đỉnh, dày mềm hơn ở đầu nhánh)
+      const edgeBias = 0.55 + 0.45 * Math.sin(u * Math.PI);
+      const naturalNoise = 0.72 + 0.28 * Math.sin(i * 1.9 + idx * 2.1);
+      arr[i] = (4.2 + idx * 0.75) * edgeBias * naturalNoise;
+    }
+    return arr;
+  });
+  let treeSnowDirty = true;
+
+  // Hạt tuyết rơi vật lý (đa lớp chiều sâu, quay, chao lượn, chịu gió & trọng lực)
+  const flakes = [];
+  const shedParticles = []; // Tuyết rơi rụng từ cành thông khi rung/nghiêng
+
+  let windX = 0.15;
+  let targetWindX = 0.15;
+  let gravityBoost = 0;
   let lastTouchX = null;
-  let pileHeight = 12;
+  let simTime = 0;
+
+  function makeFlake(randomY = false) {
+    const z = 0.28 + Math.random() * 0.72; // 0.28 xa -> 1.0 gần
+    const r = z > 0.88 ? 4.4 + Math.random() * 2.4 : z > 0.55 ? 2.1 + Math.random() * 2.1 : 0.9 + Math.random() * 1.1;
+    const type = z > 0.9 ? 'bokeh' : z > 0.62 && Math.random() > 0.42 ? 'crystal' : 'soft';
+    return {
+      x: Math.random() * (width || 390),
+      y: randomY ? Math.random() * (height || 844) : -12 - Math.random() * 40,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (0.45 + z * 1.35) * (0.85 + Math.random() * 0.35),
+      r,
+      z,
+      mass: 0.4 + z * 0.9,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.035,
+      wobblePhase: Math.random() * Math.PI * 2,
+      wobbleFreq: 0.015 + Math.random() * 0.025,
+      wobbleAmp: 0.25 + (1 - z * 0.4) * 0.65,
+      alpha: type === 'bokeh' ? 0.22 + Math.random() * 0.18 : 0.45 + z * 0.48,
+      type
+    };
+  }
+
+  function initHeightmap() {
+    cols = Math.ceil(width / COL_W) + 2;
+    groundHeights = new Float32Array(cols);
+    backHillHeights = new Float32Array(cols);
+    for (let i = 0; i < cols; i++) {
+      const u = i / Math.max(1, cols - 1);
+      // Đụn tuyết tự nhiên nhấp nhô 2 bên, thấp nhẹ ở giữa để lộ hộp quà
+      backHillHeights[i] = 44 + Math.sin(u * Math.PI * 2.3 + 0.5) * 18 + Math.cos(u * Math.PI * 4.5) * 7;
+      groundHeights[i] = 28 + Math.sin(u * Math.PI * 2 + 1.1) * 10 + Math.cos(u * Math.PI * 3.4) * 5;
+    }
+    groundSparkles = Array.from({ length: 34 }, () => ({
+      u: Math.random(),
+      offsetY: 3 + Math.random() * 14,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.04 + Math.random() * 0.05
+    }));
+    groundDirty = true;
+  }
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = window.innerWidth;
     height = window.innerHeight;
-    canvas.width = Math.floor(width * dpr);
-    canvas.height = Math.floor(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.min(130, Math.max(70, Math.floor((width * height) / 4200)));
-    flakes = Array.from({ length: count }, (_, i) => {
-      const layer = i % 3;
-      return {
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: layer === 2 ? 3.2 + Math.random() * 2.5 : layer === 1 ? 1.9 + Math.random() * 1.4 : 0.9 + Math.random() * 1,
-        vy: layer === 2 ? 1.2 + Math.random() * 0.8 : layer === 1 ? 0.65 + Math.random() * 0.45 : 0.3 + Math.random() * 0.25,
-        alpha: layer === 2 ? 0.48 + Math.random() * 0.38 : layer === 1 ? 0.6 + Math.random() * 0.3 : 0.38 + Math.random() * 0.3,
-        drift: Math.random() * Math.PI * 2,
-        layer
-      };
-    });
+
+    snowCanvas.width = Math.floor(width * dpr);
+    snowCanvas.height = Math.floor(height * dpr);
+    sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    groundCanvas.width = Math.floor(width * dpr);
+    groundCanvas.height = Math.floor(height * dpr);
+    gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    treeSnowCanvas.width = Math.floor(TREE_W * dpr);
+    treeSnowCanvas.height = Math.floor(TREE_H * dpr);
+    tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    initHeightmap();
+    treeSnowDirty = true;
+
+    const targetCount = Math.min(180, Math.max(105, Math.floor((width * height) / 2800)));
+    flakes.length = 0;
+    for (let i = 0; i < targetCount; i++) flakes.push(makeFlake(true));
   }
 
   window.addEventListener('resize', resize);
   resize();
 
+  // Gió vật lý từ cử chỉ vuốt
   window.addEventListener('touchmove', (e) => {
     const x = e.touches[0]?.clientX;
     if (x == null) return;
     if (lastTouchX != null) {
-      targetWind = Math.max(-5.8, Math.min(5.8, targetWind + (x - lastTouchX) * 0.055));
+      targetWindX = Math.max(-6.2, Math.min(6.2, targetWindX + (x - lastTouchX) * 0.07));
     }
     lastTouchX = x;
   }, { passive: true });
   window.addEventListener('touchend', () => { lastTouchX = null; }, { passive: true });
 
-  // Tuyết nghiêng theo cảm biến điện thoại
+  // Gió vật lý từ cảm biến nghiêng điện thoại
   window.addEventListener('deviceorientation', (e) => {
     if (typeof e.gamma === 'number') {
-      targetWind = Math.max(-5, Math.min(5, e.gamma * 0.09));
+      targetWindX = Math.max(-5.5, Math.min(5.5, e.gamma * 0.11));
     }
   }, { passive: true });
 
-  // Hiệu ứng tuyết đọng dày dần nhẹ nhàng
-  setInterval(() => {
-    if (pileHeight < 28 && pileBar) {
-      pileHeight += 0.6;
-      pileBar.style.height = `${pileHeight}px`;
+  // Bồi thêm tuyết vào ground heightmap kèm khuếch tán mượt (angle of repose)
+  function depositGroundSnow(x, volume) {
+    const c = Math.floor(x / COL_W);
+    if (c < 1 || c >= cols - 1) return;
+    const maxH = Math.min(108, height * 0.145);
+    if (groundHeights[c] >= maxH) return;
+
+    // Phân bổ kiểu hình chuông Gaussian để tạo đụn tuyết mềm mại
+    const radii = [-2, -1, 0, 1, 2];
+    const weights = [0.12, 0.24, 0.36, 0.24, 0.12];
+    for (let k = 0; k < radii.length; k++) {
+      const idx = c + radii[k];
+      if (idx >= 0 && idx < cols) {
+        groundHeights[idx] = Math.min(maxH, groundHeights[idx] + volume * weights[k]);
+      }
     }
-  }, 1800);
+    groundDirty = true;
+  }
+
+  // Làm mịn / sạt lở nhẹ theo góc nghỉ tự nhiên của tuyết
+  function relaxGroundSnow() {
+    const maxSlope = 1.65;
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 1; i < cols - 1; i++) {
+        const diffL = groundHeights[i] - groundHeights[i - 1];
+        if (diffL > maxSlope) {
+          const shift = (diffL - maxSlope) * 0.35;
+          groundHeights[i] -= shift;
+          groundHeights[i - 1] += shift;
+        }
+        const diffR = groundHeights[i] - groundHeights[i + 1];
+        if (diffR > maxSlope) {
+          const shift = (diffR - maxSlope) * 0.35;
+          groundHeights[i] -= shift;
+          groundHeights[i + 1] += shift;
+        }
+      }
+    }
+  }
+
+  // Kiểm tra tuyết rơi trúng tán thông -> bám đọng vào đúng vị trí cành!
+  function tryDepositOnTree(screenX, screenY, volume) {
+    if (!treeStage) return false;
+    const rect = treeStage.getBoundingClientRect();
+    if (screenX < rect.left || screenX > rect.right || screenY < rect.top || screenY > rect.bottom) {
+      return false;
+    }
+    const tx = ((screenX - rect.left) / rect.width) * TREE_W;
+    const ty = ((screenY - rect.top) / rect.height) * TREE_H;
+
+    for (let t = 0; t < TREE_TIERS.length; t++) {
+      const tier = TREE_TIERS[t];
+      const u = (tx - 210) / tier.halfW; // -1..1
+      if (Math.abs(u) > 0.96) continue;
+      // Đường cong bề mặt phía trên của tầng lá
+      const ridgeY = tier.yBase - 12 + (1 - Math.abs(u)) * 10 - Math.cos(u * Math.PI * 2.5) * 3;
+      if (Math.abs(ty - ridgeY) < 7.5) {
+        const seg = Math.max(0, Math.min(BRANCH_SEGS - 1, Math.floor(((u + 1) * 0.5) * (BRANCH_SEGS - 1))));
+        const maxThick = 11.5 + t * 1.1;
+        if (branchSnow[t][seg] < maxThick) {
+          branchSnow[t][seg] = Math.min(maxThick, branchSnow[t][seg] + volume * 0.55);
+          if (seg > 0) branchSnow[t][seg - 1] = Math.min(maxThick, branchSnow[t][seg - 1] + volume * 0.28);
+          if (seg < BRANCH_SEGS - 1) branchSnow[t][seg + 1] = Math.min(maxThick, branchSnow[t][seg + 1] + volume * 0.28);
+          treeSnowDirty = true;
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Vẽ lớp tuyết đọng tự nhiên thành từng mảng gối tuyết mềm trên từng nhánh cành thông
+  function drawTreeSnow() {
+    tCtx.clearRect(0, 0, TREE_W, TREE_H);
+
+    for (let t = 0; t < TREE_TIERS.length; t++) {
+      const tier = TREE_TIERS[t];
+      const arr = branchSnow[t];
+      const cx = 210;
+      const boughCount = tier.boughs;
+
+      for (let b = 0; b < boughCount; b++) {
+        const u = boughCount === 1 ? 0 : (b / (boughCount - 1)) * 2 - 1; // -1..1
+        const segIdx = Math.max(0, Math.min(BRANCH_SEGS - 1, Math.round(((u + 1) * 0.5) * (BRANCH_SEGS - 1))));
+        const thickness = arr[segIdx];
+        if (thickness < 1.2) continue;
+
+        // Vị trí chính xác của từng chùm nhánh lá kim
+        const tipX = cx + u * tier.halfW * 0.88;
+        const tipY = tier.yBase - 6 + (1 - Math.abs(u) * 0.65) * 7;
+        const pillowW = (tier.halfW * 1.45) / boughCount + 4;
+        const pillowH = Math.min(13.5, 2.8 + thickness * 0.72);
+        const tilt = u * 0.24;
+
+        tCtx.save();
+        tCtx.translate(tipX, tipY);
+        tCtx.rotate(tilt);
+
+        // Vẽ gối tuyết bồng bềnh gồm 3 múi cong tự nhiên ôm đầu cành thông
+        tCtx.beginPath();
+        tCtx.moveTo(-pillowW * 0.52, pillowH * 0.28);
+        tCtx.bezierCurveTo(
+          -pillowW * 0.48, -pillowH * 0.78,
+          -pillowW * 0.14, -pillowH * 0.96,
+          0, -pillowH * 0.65
+        );
+        tCtx.bezierCurveTo(
+          pillowW * 0.18, -pillowH * 1.02,
+          pillowW * 0.5, -pillowH * 0.72,
+          pillowW * 0.52, pillowH * 0.26
+        );
+        tCtx.quadraticCurveTo(pillowW * 0.24, pillowH * 0.58, 0, pillowH * 0.34);
+        tCtx.quadraticCurveTo(-pillowW * 0.24, pillowH * 0.58, -pillowW * 0.52, pillowH * 0.28);
+        tCtx.closePath();
+
+        const grad = tCtx.createLinearGradient(0, -pillowH, 0, pillowH * 0.65);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+        grad.addColorStop(0.58, 'rgba(232, 244, 255, 0.92)');
+        grad.addColorStop(1, 'rgba(164, 198, 236, 0.76)');
+        tCtx.fillStyle = grad;
+        tCtx.shadowColor = 'rgba(195, 224, 255, 0.34)';
+        tCtx.shadowBlur = 5;
+        tCtx.fill();
+
+        // Điểm lấp lánh sương tuyết trên đỉnh gối tuyết
+        tCtx.shadowBlur = 0;
+        tCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        tCtx.beginPath();
+        tCtx.ellipse(-pillowW * 0.12, -pillowH * 0.35, pillowW * 0.22, pillowH * 0.18, -0.1, 0, Math.PI * 2);
+        tCtx.fill();
+
+        tCtx.restore();
+      }
+    }
+    treeSnowDirty = false;
+  }
+
+  // Vẽ đụn tuyết mặt đất 3D (đồi xa + đụn tuyết đọng thật + lấp lánh băng)
+  function drawGroundSnow() {
+    gCtx.clearRect(0, 0, width, height);
+
+    // 1. Đồi tuyết lớp sau tạo chiều sâu
+    gCtx.beginPath();
+    gCtx.moveTo(0, height);
+    for (let i = 0; i < cols; i++) {
+      gCtx.lineTo(i * COL_W, height - backHillHeights[i]);
+    }
+    gCtx.lineTo(width, height);
+    gCtx.closePath();
+    const backGrad = gCtx.createLinearGradient(0, height - 90, 0, height);
+    backGrad.addColorStop(0, 'rgba(195, 218, 248, 0.52)');
+    backGrad.addColorStop(1, 'rgba(128, 158, 202, 0.72)');
+    gCtx.fillStyle = backGrad;
+    gCtx.fill();
+
+    // 2. Lớp tuyết đọng vật lý phía trước
+    gCtx.beginPath();
+    gCtx.moveTo(0, height);
+    for (let i = 0; i < cols; i++) {
+      const x = i * COL_W;
+      const y = height - groundHeights[i];
+      if (i === 0) gCtx.lineTo(x, y);
+      else {
+        const prevX = (i - 1) * COL_W;
+        const prevY = height - groundHeights[i - 1];
+        gCtx.quadraticCurveTo(prevX, prevY, (prevX + x) * 0.5, (prevY + y) * 0.5);
+      }
+    }
+    gCtx.lineTo(width, height - groundHeights[cols - 1]);
+    gCtx.lineTo(width, height);
+    gCtx.closePath();
+
+    const frontGrad = gCtx.createLinearGradient(0, height - 110, 0, height);
+    frontGrad.addColorStop(0, '#ffffff');
+    frontGrad.addColorStop(0.32, '#eef5ff');
+    frontGrad.addColorStop(0.75, '#cfe1f7');
+    frontGrad.addColorStop(1, '#abc4e6');
+    gCtx.fillStyle = frontGrad;
+    gCtx.shadowColor = 'rgba(200, 226, 255, 0.4)';
+    gCtx.shadowBlur = 14;
+    gCtx.fill();
+    gCtx.shadowBlur = 0;
+
+    // 3. Viền sáng ánh trăng trên đỉnh đụn tuyết
+    gCtx.beginPath();
+    for (let i = 0; i < cols; i++) {
+      const x = i * COL_W;
+      const y = height - groundHeights[i];
+      if (i === 0) gCtx.moveTo(x, y);
+      else gCtx.lineTo(x, y);
+    }
+    gCtx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+    gCtx.lineWidth = 2;
+    gCtx.stroke();
+
+    // 4. Hạt tinh thể băng lấp lánh trên mặt tuyết đọng
+    for (const sp of groundSparkles) {
+      const col = Math.min(cols - 1, Math.floor(sp.u * cols));
+      const sx = col * COL_W;
+      const sy = height - groundHeights[col] + sp.offsetY;
+      const twinkle = 0.25 + 0.75 * Math.max(0, Math.sin(simTime * sp.speed * 60 + sp.phase));
+      gCtx.fillStyle = `rgba(255, 255, 255, ${twinkle * 0.85})`;
+      gCtx.beginPath();
+      gCtx.arc(sx, sy, 1.4 * twinkle + 0.4, 0, Math.PI * 2);
+      gCtx.fill();
+    }
+  }
+
+  // Vẽ bông tuyết tinh thể 6 cánh sắc nét
+  function drawCrystalFlake(x, y, r, angle, alpha) {
+    sCtx.save();
+    sCtx.translate(x, y);
+    sCtx.rotate(angle);
+    sCtx.strokeStyle = `rgba(246, 251, 255, ${alpha})`;
+    sCtx.lineWidth = Math.max(0.8, r * 0.24);
+    sCtx.lineCap = 'round';
+    for (let i = 0; i < 6; i++) {
+      sCtx.rotate(Math.PI / 3);
+      sCtx.beginPath();
+      sCtx.moveTo(0, 0);
+      sCtx.lineTo(0, -r);
+      sCtx.moveTo(0, -r * 0.58);
+      sCtx.lineTo(r * 0.28, -r * 0.8);
+      sCtx.moveTo(0, -r * 0.58);
+      sCtx.lineTo(-r * 0.28, -r * 0.8);
+      sCtx.stroke();
+    }
+    sCtx.restore();
+  }
+
+  // Rung rụng tuyết đọng từ các nhánh cây thông (tạo mảng tuyết rơi vật lý!)
+  function shedFromTree(count = 42) {
+    if (!treeStage) return;
+    const rect = treeStage.getBoundingClientRect();
+    gravityBoost = Math.max(gravityBoost, 1.9);
+
+    for (let i = 0; i < count; i++) {
+      const t = Math.floor(Math.random() * TREE_TIERS.length);
+      const tier = TREE_TIERS[t];
+      const seg = Math.floor(Math.random() * BRANCH_SEGS);
+      const u = (seg / (BRANCH_SEGS - 1)) * 2 - 1;
+
+      // Giảm nhẹ lượng tuyết vừa rụng trên cành
+      if (branchSnow[t][seg] > 2.4) {
+        branchSnow[t][seg] -= 1.2;
+        treeSnowDirty = true;
+      }
+
+      const sx = rect.left + ((210 + u * tier.halfW * 0.9) / TREE_W) * rect.width;
+      const sy = rect.top + ((tier.yBase - 4) / TREE_H) * rect.height;
+      shedParticles.push({
+        x: sx + (Math.random() - 0.5) * 10,
+        y: sy + (Math.random() - 0.5) * 6,
+        vx: (Math.random() - 0.5) * 2.2 + windX * 0.5,
+        vy: -0.4 + Math.random() * 1.4,
+        r: 2.2 + Math.random() * 3.4,
+        alpha: 0.78 + Math.random() * 0.22
+      });
+    }
+  }
 
   function loop() {
-    ctx.clearRect(0, 0, width, height);
-    wind += (targetWind - wind) * 0.05;
-    targetWind *= 0.985;
-    snowBurstBoost *= 0.96;
+    simTime += 0.016;
+    sCtx.clearRect(0, 0, width, height);
 
+    // Gió tự nhiên có những cơn gió thoảng (gust)
+    const naturalGust = Math.sin(simTime * 0.55) * 0.55 + Math.sin(simTime * 1.4) * 0.25;
+    windX += (targetWindX + naturalGust - windX) * 0.04;
+    targetWindX *= 0.992;
+    gravityBoost *= 0.965;
+
+    // Cập nhật từng bông tuyết rơi vật lý
     for (const f of flakes) {
-      f.drift += 0.016;
-      const sway = Math.sin(f.drift) * (0.28 + f.layer * 0.22);
-      f.x += sway + wind * (0.35 + f.layer * 0.4);
-      f.y += f.vy + snowBurstBoost * (0.6 + f.layer * 0.5);
+      f.wobblePhase += f.wobbleFreq;
+      f.angle += f.spin;
 
-      if (f.y > height + 8) {
-        f.y = -8;
-        f.x = Math.random() * width;
+      // Nhiễu động gió theo độ cao & thời gian
+      const localTurbulence = Math.sin(f.y * 0.012 + simTime * 1.6) * 0.32 * f.z;
+      const targetVx = windX * (0.35 + f.z * 0.65) + Math.sin(f.wobblePhase) * f.wobbleAmp + localTurbulence;
+      f.vx += (targetVx - f.vx) * 0.08;
+
+      const fallSpeed = (f.vy + gravityBoost * f.mass * 0.7) * (1 + Math.abs(windX) * 0.05);
+      f.x += f.vx;
+      f.y += fallSpeed;
+
+      // Xoay vòng ngang
+      if (f.x > width + 18) f.x = -16;
+      if (f.x < -18) f.x = width + 16;
+
+      // Kiểm tra đáp lên cành cây thông (xác suất vật lý để tuyết đọng dần mượt mà)
+      if (f.z > 0.5 && f.y > 100 && f.y < height - 110 && Math.random() < 0.08) {
+        if (tryDepositOnTree(f.x, f.y, f.r * 0.16)) {
+          Object.assign(f, makeFlake(false));
+          continue;
+        }
       }
-      if (f.x > width + 10) f.x = -10;
-      if (f.x < -10) f.x = width + 10;
 
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(246, 250, 255, ${f.alpha})`;
-      ctx.fill();
+      // Kiểm tra chạm bề mặt đụn tuyết mặt đất -> đọng lại thật!
+      const col = Math.max(0, Math.min(cols - 1, Math.floor(f.x / COL_W)));
+      const groundY = height - groundHeights[col];
+      if (f.y >= groundY) {
+        if (f.z > 0.42) {
+          depositGroundSnow(f.x, f.r * 0.14);
+        }
+        Object.assign(f, makeFlake(false));
+        continue;
+      }
+
+      // Vẽ bông tuyết theo 3 kiểu vật lý
+      if (f.type === 'crystal') {
+        drawCrystalFlake(f.x, f.y, f.r, f.angle, f.alpha);
+      } else if (f.type === 'bokeh') {
+        const g = sCtx.createRadialGradient(f.x, f.y, 0.5, f.x, f.y, f.r);
+        g.addColorStop(0, `rgba(255, 255, 255, ${f.alpha})`);
+        g.addColorStop(0.6, `rgba(225, 240, 255, ${f.alpha * 0.45})`);
+        g.addColorStop(1, 'rgba(225, 240, 255, 0)');
+        sCtx.fillStyle = g;
+        sCtx.beginPath();
+        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        sCtx.fill();
+      } else {
+        sCtx.fillStyle = `rgba(246, 251, 255, ${f.alpha})`;
+        sCtx.beginPath();
+        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        sCtx.fill();
+      }
     }
+
+    // Cập nhật các mảng tuyết rụng từ cành cây (rơi có gia tốc trọng trường g!)
+    for (let i = shedParticles.length - 1; i >= 0; i--) {
+      const p = shedParticles[i];
+      p.vy += 0.11; // Gia tốc trọng trường
+      p.vx += (windX * 0.28 - p.vx) * 0.03;
+      p.x += p.vx;
+      p.y += p.vy;
+
+      const col = Math.max(0, Math.min(cols - 1, Math.floor(p.x / COL_W)));
+      const groundY = height - groundHeights[col];
+      if (p.y >= groundY) {
+        depositGroundSnow(p.x, p.r * 0.35);
+        shedParticles.splice(i, 1);
+        continue;
+      }
+
+      sCtx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
+      sCtx.beginPath();
+      sCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      sCtx.fill();
+    }
+
+    if (groundDirty) {
+      relaxGroundSnow();
+      groundDirty = false;
+    }
+    drawGroundSnow();
+    if (treeSnowDirty) drawTreeSnow();
+
     requestAnimationFrame(loop);
   }
   loop();
+
+  return { shedFromTree };
 })();
 
+// Nút Rung tuyết rơi -> làm cây lắc lư mạnh & tuyết đọng trên cành rụng xuống mặt đất!
+$('#shake-snow-btn')?.addEventListener('click', () => {
+  treeEngine.impulse((Math.random() > 0.5 ? 1 : -1) * 2.4);
+  snowPhysics?.shedFromTree(52);
+  fx.burst(window.innerWidth * 0.5, window.innerHeight * 0.34, 18);
+  musicBox.playBell(987.77, 0.7, 0.055);
+  showToast('Tuyết trên cành thông đang rơi phủ xuống thật mịn ❄');
+});
+
 /* ==========================================================
- *  3. VỆT BỤI PHÉP THUẬT (SPARKLES, HEARTS & FIREWORKS)
+ *  4. VỆT BỤI PHÉP THUẬT (SPARKLES, HEARTS & FIREWORKS)
  * ========================================================== */
 const fx = (() => {
   const canvas = $('#sparkle-canvas');
@@ -399,7 +1150,7 @@ const fx = (() => {
 })();
 
 /* ==========================================================
- *  4. ĐÈN TRỜI CÂU CHÚC GEN Z TỰ ĐỘNG BAY
+ *  5. ĐÈN TRỜI CÂU CHÚC GEN Z TỰ ĐỘNG BAY
  * ========================================================== */
 const lanternController = (() => {
   const sky = $('#lantern-sky');
@@ -444,7 +1195,6 @@ const lanternController = (() => {
     }
   }
 
-  // Tự động thả đèn lời chúc đều đặn
   setTimeout(() => launchWave(2), 1200);
   setInterval(() => launchOne(), 4600);
 
@@ -458,7 +1208,7 @@ const lanternController = (() => {
 })();
 
 /* ==========================================================
- *  5. HIỆU ỨNG MỞ ĐẦU ("Dành tặng em - Trà My")
+ *  6. HIỆU ỨNG MỞ ĐẦU ("Dành tặng em - Trà My")
  * ========================================================== */
 (function initIntro() {
   const overlay = $('#intro-overlay');
@@ -466,190 +1216,24 @@ const lanternController = (() => {
   if (!overlay || !openBtn) return;
 
   openBtn.addEventListener('click', async () => {
-    // Xin quyền cảm biến nghiêng trên iOS 13+ (nếu trình duyệt yêu cầu)
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
       try {
         await DeviceOrientationEvent.requestPermission();
       } catch (_) {
-        // Không sao nếu người dùng từ chối
+        // Bỏ qua nếu người dùng không cấp quyền
       }
     }
 
     overlay.classList.add('opened');
     musicBox.start();
     musicBox.playChime([523.25, 659.25, 783.99, 1046.5, 1318.5]);
-    snowBurstBoost = 2.6;
+    treeEngine.impulse(1.6);
+    snowPhysics?.shedFromTree(30);
     lanternController.launchWave(3);
     fx.firework(window.innerWidth * 0.28, window.innerHeight * 0.28);
     setTimeout(() => fx.firework(window.innerWidth * 0.72, window.innerHeight * 0.26), 240);
     setTimeout(() => fx.firework(window.innerWidth * 0.5, window.innerHeight * 0.42), 480);
     showToast(`Giáng Sinh An Lành, ${CONFIG.recipientName}! ✨`, 3200);
-  });
-})();
-
-/* ==========================================================
- *  6. CÂY THÔNG Ở GIỮA MÀN HÌNH: LẮC LƯ THEO NGHIÊNG MÁY & TƯƠNG TÁC
- * ========================================================== */
-(function initChristmasTree() {
-  const swayAnchor = $('#tree-sway-anchor');
-  const lightsGroup = $('#tree-lights');
-  const ornamentsLayer = $('#ornaments-layer');
-  const starBtn = $('#tree-star');
-  const ambientGlow = $('#tree-ambient-glow');
-  const themeBadge = $('#theme-badge');
-
-  // Lắc lư cây thông theo cảm biến nghiêng điện thoại (DeviceOrientation)
-  let targetTilt = 0;
-  let currentTilt = 0;
-  let idleTime = 0;
-
-  window.addEventListener('deviceorientation', (e) => {
-    if (typeof e.gamma === 'number') {
-      targetTilt = Math.max(-10, Math.min(10, e.gamma * 0.28));
-    }
-  }, { passive: true });
-
-  // Hỗ trợ lắc nhẹ theo con trỏ trên máy tính
-  window.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse') {
-      const ratio = (e.clientX / window.innerWidth) * 2 - 1;
-      targetTilt = ratio * 3.8;
-    }
-  }, { passive: true });
-
-  function animateSway() {
-    idleTime += 0.022;
-    const gentleBreeze = Math.sin(idleTime) * 1.4;
-    currentTilt += (targetTilt - currentTilt) * 0.08;
-    if (swayAnchor) {
-      swayAnchor.style.transform = `rotate(${(currentTilt + gentleBreeze).toFixed(2)}deg)`;
-    }
-    requestAnimationFrame(animateSway);
-  }
-  animateSway();
-
-  // Rung tuyết rơi thêm
-  $('#shake-snow-btn')?.addEventListener('click', () => {
-    snowBurstBoost = 3.8;
-    targetTilt = (Math.random() > 0.5 ? 1 : -1) * 7.5;
-    setTimeout(() => { targetTilt = 0; }, 450);
-    fx.burst(window.innerWidth * 0.5, window.innerHeight * 0.34, 18);
-    musicBox.playBell(987.77, 0.7, 0.055);
-    showToast('Tuyết đang rơi phủ trắng cây thông của em ❄');
-  });
-
-  // Chủ đề đèn dây
-  const themes = [
-    {
-      name: 'Vàng Champagne',
-      colors: ['#ffeaa3', '#f5c45e', '#fff6d6', '#ffb86b'],
-      glow: 'radial-gradient(circle at 50% 45%, rgba(255, 218, 120, 0.36), rgba(245, 190, 90, 0.1) 50%, transparent 72%)'
-    },
-    {
-      name: 'Hồng Kẹo Ngọt',
-      colors: ['#ff88a4', '#fff0b8', '#ff5477', '#ffd1dc'],
-      glow: 'radial-gradient(circle at 50% 45%, rgba(255, 118, 152, 0.34), rgba(255, 200, 140, 0.1) 50%, transparent 72%)'
-    },
-    {
-      name: 'Cực Quang Băng',
-      colors: ['#63f2d3', '#a688ff', '#d6f9ff', '#ffe8a3'],
-      glow: 'radial-gradient(circle at 50% 45%, rgba(83, 227, 198, 0.34), rgba(159, 121, 255, 0.14) 50%, transparent 72%)'
-    },
-    {
-      name: 'Lễ Hội Hoàng Gia',
-      colors: ['#ff4f6a', '#ffe38a', '#5ae8c8', '#ffffff'],
-      glow: 'radial-gradient(circle at 50% 45%, rgba(255, 220, 120, 0.34), rgba(224, 58, 86, 0.14) 50%, transparent 72%)'
-    }
-  ];
-
-  const bulbCoords = [
-    [146, 154], [176, 166], [206, 168], [234, 158], [254, 146],
-    [120, 232], [152, 248], [186, 256], [220, 254], [254, 242], [284, 224],
-    [92, 310], [128, 328], [164, 338], [202, 342], [238, 336], [274, 324], [312, 302],
-    [68, 390], [108, 408], [150, 418], [192, 422], [234, 416], [276, 404], [316, 390], [340, 378]
-  ];
-
-  let themeIndex = 0;
-
-  function renderLights() {
-    if (!lightsGroup) return;
-    const theme = themes[themeIndex];
-    lightsGroup.innerHTML = bulbCoords.map(([cx, cy], idx) => {
-      const color = theme.colors[idx % theme.colors.length];
-      return `
-        <g class="tree-bulb" style="transform-origin:${cx}px ${cy}px;--twinkle-dur:${1.4 + (idx % 4) * 0.45}s;--twinkle-delay:${(idx % 5) * 0.22}s">
-          <circle cx="${cx}" cy="${cy}" r="9.5" fill="${color}" opacity="0.28"/>
-          <circle cx="${cx}" cy="${cy}" r="4.2" fill="${color}"/>
-        </g>
-      `;
-    }).join('');
-    if (ambientGlow) ambientGlow.style.background = theme.glow;
-    if (themeBadge) themeBadge.textContent = `Đèn: ${theme.name}`;
-  }
-
-  renderLights();
-
-  starBtn?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    themeIndex = (themeIndex + 1) % themes.length;
-    renderLights();
-    const rect = starBtn.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-
-    const ripple = document.createElement('div');
-    ripple.className = 'shockwave';
-    ripple.style.left = `${cx}px`;
-    ripple.style.top = `${cy}px`;
-    $('#ripple-layer')?.appendChild(ripple);
-    setTimeout(() => ripple.remove(), 1200);
-
-    fx.burst(cx, cy, 24);
-    musicBox.playChime([659.25, 783.99, 987.77, 1318.5]);
-    showToast(`Đã đổi sang đèn "${themes[themeIndex].name}" ✨`);
-  });
-
-  // 8 quả châu treo trên cây
-  const ornamentPositions = [
-    { x: 46, y: 27, color: '#e63b57', dark: '#7c0f24', glow: 'rgba(230,59,87,0.75)' },
-    { x: 58, y: 34, color: '#f7c966', dark: '#a86b15', glow: 'rgba(247,201,102,0.75)' },
-    { x: 37, y: 46, color: '#5be3c6', dark: '#136b5b', glow: 'rgba(91,227,198,0.75)' },
-    { x: 52, y: 49, color: '#ff8da8', dark: '#9e2648', glow: 'rgba(255,141,168,0.75)' },
-    { x: 66, y: 47, color: '#f5d27d', dark: '#9b6414', glow: 'rgba(245,210,125,0.75)' },
-    { x: 30, y: 65, color: '#e63b57', dark: '#7c0f24', glow: 'rgba(230,59,87,0.75)' },
-    { x: 48, y: 68, color: '#b092ff', dark: '#4d2b9c', glow: 'rgba(176,146,255,0.75)' },
-    { x: 70, y: 66, color: '#5be3c6', dark: '#136b5b', glow: 'rgba(91,227,198,0.75)' }
-  ];
-
-  ornamentPositions.forEach((pos, idx) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'ornament';
-    btn.style.left = `${pos.x}%`;
-    btn.style.top = `${pos.y}%`;
-    btn.style.setProperty('--orn-color', pos.color);
-    btn.style.setProperty('--orn-dark', pos.dark);
-    btn.style.setProperty('--orn-glow', pos.glow);
-    btn.setAttribute('aria-label', `Quả châu ${idx + 1}`);
-
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      btn.classList.remove('swinging');
-      void btn.offsetWidth;
-      btn.classList.add('swinging', 'opened');
-
-      const rect = btn.getBoundingClientRect();
-      fx.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
-      musicBox.playBell(698.46 + idx * 55, 0.85, 0.08);
-
-      const msg = CONFIG.ornamentMessages[idx % CONFIG.ornamentMessages.length];
-      $('#ornament-modal-badge').textContent = msg.badge;
-      $('#ornament-modal-title').textContent = `Gửi ${CONFIG.recipientName}`;
-      $('#ornament-modal-text').textContent = msg.text;
-      openModal($('#ornament-modal'));
-    });
-
-    ornamentsLayer?.appendChild(btn);
   });
 })();
 
@@ -694,7 +1278,7 @@ const lanternController = (() => {
 })();
 
 /* ==========================================================
- *  8. MODAL & LÁ THƯ TAY 3D (MÓN QUÀ DUY NHẤT)
+ *  8. MODAL & LÁ THƯ TAY 3D
  * ========================================================== */
 function openModal(modal) {
   if (!modal) return;
