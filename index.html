@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#070d1f" />
+  <meta name="theme-color" content="#060c1f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Giáng Sinh An Lành, Trà My 🎄</title>
+  <title>Dành tặng em · Trà My 🎄</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Dancing+Script:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Deep Midnight Sky + Aurora Background -->
+  <!-- Deep Midnight Sky + Aurora -->
   <div class="sky-backdrop" aria-hidden="true">
     <div class="stars-layer stars-far"></div>
     <div class="stars-layer stars-near"></div>
@@ -30,33 +30,21 @@
     <span class="moon-crater crater-3"></span>
   </button>
 
-  <!-- Easter Egg: Flying Santa Sleigh & Reindeer -->
-  <button id="santa-sleigh" class="santa-sleigh" type="button" aria-label="Chạm vào xe tuần lộc ông già Noel">
+  <!-- Easter Egg: Flying Santa Sleigh -->
+  <button id="santa-sleigh" class="santa-sleigh" type="button" aria-label="Xe tuần lộc ông già Noel">
     <svg viewBox="0 0 260 80" class="sleigh-svg" aria-hidden="true">
-      <defs>
-        <filter id="sleighGlow" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="2.2" result="blur"/>
-          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-      </defs>
-      <!-- Reins -->
       <path d="M90 42 Q125 32 162 40" stroke="#f7d585" stroke-width="1.6" fill="none" stroke-dasharray="3 2"/>
       <path d="M168 40 Q195 36 222 40" stroke="#f7d585" stroke-width="1.4" fill="none"/>
-      <!-- Sleigh -->
-      <g filter="url(#sleighGlow)">
+      <g>
         <path d="M14 58 Q48 70 92 58 L96 52 Q52 62 18 52 Z" fill="#f7cf72"/>
         <path d="M22 50 C20 34 32 28 42 36 L68 36 C78 28 86 30 92 42 L86 52 L24 54 Z" fill="#b82438"/>
-        <path d="M28 50 L84 48" stroke="#ffe19e" stroke-width="2" stroke-linecap="round"/>
-        <!-- Gift sack -->
         <circle cx="38" cy="34" r="10" fill="#7c2d3f"/>
         <circle cx="48" cy="30" r="8" fill="#d94254"/>
-        <!-- Santa -->
         <circle cx="62" cy="24" r="6" fill="#ffd9c4"/>
         <path d="M56 22 Q62 12 72 19 L56 22 Z" fill="#d93245"/>
         <circle cx="72" cy="19" r="2.2" fill="#fff"/>
         <path d="M54 38 Q62 28 70 38 Z" fill="#d93245"/>
         <path d="M57 27 Q62 32 67 27" fill="#fff"/>
-        <!-- Reindeer 1 -->
         <g transform="translate(154,28)">
           <ellipse cx="14" cy="18" rx="14" ry="7" fill="#b68055"/>
           <path d="M24 14 L30 5 L34 6 L28 17 Z" fill="#b68055"/>
@@ -64,7 +52,6 @@
           <path d="M28 4 L25 -5 M28 4 L31 -4" stroke="#f7cf72" stroke-width="1.5" stroke-linecap="round"/>
           <path d="M6 23 L3 34 M12 24 L11 35 M20 23 L22 34 M24 22 L28 32" stroke="#8f5d38" stroke-width="2.2" stroke-linecap="round"/>
         </g>
-        <!-- Reindeer 2 -->
         <g transform="translate(206,24) scale(0.95)">
           <ellipse cx="14" cy="18" rx="14" ry="7" fill="#c99366"/>
           <path d="M24 14 L30 5 L34 6 L28 17 Z" fill="#c99366"/>
@@ -73,28 +60,43 @@
           <path d="M6 23 L3 34 M12 24 L11 35 M20 23 L22 34 M24 22 L28 32" stroke="#8f5d38" stroke-width="2.2" stroke-linecap="round"/>
         </g>
       </g>
-      <!-- Stardust trail -->
-      <g fill="#ffe9a6" opacity="0.8">
-        <circle cx="8" cy="46" r="2"/><circle cx="-4" cy="42" r="1.5"/><circle cx="4" cy="56" r="1.4"/>
-      </g>
     </svg>
-    <span class="santa-tooltip">Chạm vào mình đi!</span>
   </button>
 
-  <!-- Starlight & Gift Drop Layer -->
+  <!-- Automatic Floating Sky Lanterns Layer -->
   <div id="lantern-sky" class="lantern-sky" aria-hidden="true"></div>
   <div id="drop-layer" class="drop-layer" aria-hidden="true"></div>
   <div id="ripple-layer" class="ripple-layer" aria-hidden="true"></div>
 
-  <!-- Canvases: Multi-layer Snow & Magic Sparkle Trail -->
+  <!-- Canvases: Multi-layer Snow & Sparkle Trail -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
   <canvas id="sparkle-canvas" aria-hidden="true"></canvas>
 
-  <!-- Floating Crystal Ball Music Toggle -->
+  <!-- Bottom Snowdrift / Snow Accumulation Bank -->
+  <div class="snowbank" aria-hidden="true">
+    <svg viewBox="0 0 1200 180" preserveAspectRatio="none" class="snowbank-svg">
+      <defs>
+        <linearGradient id="driftBack" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#dbeaff" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="#9cb7de" stop-opacity="0.88"/>
+        </linearGradient>
+        <linearGradient id="driftFront" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+          <stop offset="55%" stop-color="#e5f0ff" stop-opacity="0.98"/>
+          <stop offset="100%" stop-color="#c3d7f2" stop-opacity="1"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,78 C190,26 360,104 600,58 C840,12 1030,92 1200,48 L1200,180 L0,180 Z" fill="url(#driftBack)"/>
+      <path d="M0,108 C170,66 390,136 620,88 C860,40 1060,118 1200,82 L1200,180 L0,180 Z" fill="url(#driftFront)"/>
+    </svg>
+    <div id="snow-pile-bar" class="snow-pile-bar"></div>
+  </div>
+
+  <!-- Top HUD: Crystal Ball Music Toggle -->
   <div class="hud-top">
     <div id="status-pill" class="status-pill">
       <span class="pill-dot"></span>
-      <span id="status-text">Đêm Giáng Sinh của Trà My</span>
+      <span id="status-text">Dành tặng em · Trà My</span>
     </div>
     <button id="music-btn" class="crystal-ball" type="button" aria-label="Bật hoặc tắt nhạc hộp Giáng Sinh" aria-pressed="false">
       <span class="crystal-ring"></span>
@@ -105,166 +107,168 @@
     </button>
   </div>
 
-  <!-- Stage 1: Frosted Glass Wipe Intro Overlay -->
-  <div id="frost-overlay" class="frost-overlay" role="dialog" aria-modal="true" aria-label="Lau lớp băng mở màn Giáng Sinh">
-    <canvas id="frost-canvas"></canvas>
-    <div class="frost-content">
-      <div class="frost-badge">✦ Dành riêng cho em ✦</div>
-      <h1 class="frost-title" id="frost-greeting">Giáng Sinh An Lành,<br />Trà My!</h1>
-      <p class="frost-hint">Dùng ngón tay lau nhẹ lớp sương băng<br />để mở cánh cửa đêm Giáng Sinh nhé</p>
-      <div class="frost-progress-wrap" aria-hidden="true">
-        <div id="frost-progress-bar" class="frost-progress-bar"></div>
+  <!-- Cinematic Opening Intro: "Dành tặng em - Trà My" -->
+  <div id="intro-overlay" class="intro-overlay" role="dialog" aria-modal="true" aria-label="Lời mở đầu dành tặng Trà My">
+    <div class="intro-curtain curtain-left" aria-hidden="true"></div>
+    <div class="intro-curtain curtain-right" aria-hidden="true"></div>
+    <div class="intro-card">
+      <div class="intro-halo" aria-hidden="true"></div>
+      <div class="intro-seal" aria-hidden="true">
+        <span class="intro-seal-icon">❄</span>
       </div>
-      <button id="unlock-btn" class="gold-btn frost-unlock-btn" type="button">
-        <span>Mở Khóa Giáng Sinh</span>
+      <p class="intro-kicker">✦ Mùa đông 2026 ✦</p>
+      <h1 class="intro-title" id="intro-title">Dành tặng em<br /><span class="intro-name">Trà My</span></h1>
+      <p class="intro-sub" id="intro-sub">
+        Anh gói một bầu trời đầy tuyết, cây thông lấp lánh và những điều dịu dàng nhất để gửi riêng cho em đêm nay…
+      </p>
+      <div class="intro-sparkles" aria-hidden="true">
+        <span>✨</span><span>💖</span><span>🎄</span>
+      </div>
+      <button id="intro-open-btn" class="gold-btn intro-open-btn" type="button">
+        <span>Mở đêm Giáng Sinh</span>
         <span aria-hidden="true">✨</span>
       </button>
     </div>
   </div>
 
-  <!-- Toast Notification -->
+  <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- Main Seamless Experience -->
+  <!-- Main Single-Screen Centerpiece Experience -->
   <main id="app-main" class="app-main">
-    <!-- Hero Section -->
     <header class="hero-section">
-      <div class="hero-kicker">24 · 12 · Mùa Đông Yêu Thương</div>
-      <h1 class="hero-title" id="hero-title">Giáng Sinh An Lành,<br />Trà My!</h1>
-      <p class="hero-subtitle" id="hero-subtitle">
-        Chạm vào ngôi sao đỉnh cây, những quả châu phát sáng và 3 hộp quà bí mật dưới gốc thông nhé ✨
-      </p>
-      <div class="hero-chips">
-        <span class="mini-chip">↔ Vuốt tạo gió tuyết</span>
-        <span class="mini-chip">🦌 Săn xe tuần lộc</span>
-        <span class="mini-chip">🎵 Nhạc hộp pha lê</span>
-      </div>
+      <div class="hero-kicker">Giáng Sinh An Lành · 24/12</div>
+      <h1 class="hero-title" id="hero-title">Dành tặng em, Trà My!</h1>
+      <p class="hero-subtitle" id="hero-subtitle">Nghiêng điện thoại để cây thông lắc lư · Chạm sao &amp; quả châu để nhận bất ngờ&nbsp;✨</p>
     </header>
 
-    <!-- Interactive Christmas Tree Section -->
-    <section class="tree-section" aria-label="Cây thông Noel tương tác">
-      <div class="tree-stage" id="tree-stage">
-        <div class="tree-ambient-glow" id="tree-ambient-glow"></div>
+    <!-- Centered Lush Christmas Tree with Snow Accumulation & Tilt Sway -->
+    <section class="tree-section" aria-label="Cây thông Noel ở giữa màn hình">
+      <div class="tree-sway-anchor" id="tree-sway-anchor">
+        <div class="tree-stage" id="tree-stage">
+          <div class="tree-ambient-glow" id="tree-ambient-glow"></div>
 
-        <!-- SVG Christmas Tree -->
-        <svg id="christmas-tree" class="tree-svg" viewBox="0 0 360 470" role="img" aria-label="Cây thông Noel có đèn nhấp nháy">
-          <defs>
-            <linearGradient id="pineTop" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#1e7561"/>
-              <stop offset="100%" stop-color="#0d3d33"/>
-            </linearGradient>
-            <linearGradient id="pineMid" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#196654"/>
-              <stop offset="100%" stop-color="#0b332a"/>
-            </linearGradient>
-            <linearGradient id="pineLow" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#145848"/>
-              <stop offset="100%" stop-color="#092922"/>
-            </linearGradient>
-            <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#3d2218"/>
-              <stop offset="50%" stop-color="#6b3e2d"/>
-              <stop offset="100%" stop-color="#361c12"/>
-            </linearGradient>
-            <linearGradient id="goldRibbon" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#f5c45e"/>
-              <stop offset="50%" stop-color="#fff0b8"/>
-              <stop offset="100%" stop-color="#e59e3c"/>
-            </linearGradient>
-            <radialGradient id="snowGround" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#e8f3ff" stop-opacity="0.92"/>
-              <stop offset="60%" stop-color="#a8c4e8" stop-opacity="0.45"/>
-              <stop offset="100%" stop-color="#a8c4e8" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-
-          <!-- Soft snow ground -->
-          <ellipse cx="180" cy="436" rx="158" ry="30" fill="url(#snowGround)"/>
-
-          <!-- Trunk -->
-          <rect x="158" y="388" width="44" height="52" rx="6" fill="url(#trunkGrad)"/>
-
-          <!-- Layered Pine Branches -->
-          <path d="M180 220 L54 398 Q115 418 180 404 Q245 418 306 398 Z" fill="url(#pineLow)"/>
-          <path d="M180 220 L54 398 Q86 408 118 394 Q148 410 180 398 Q212 410 242 394 Q274 408 306 398 Z" fill="#0d3d33" opacity="0.35"/>
-
-          <path d="M180 142 L74 318 Q128 336 180 322 Q232 336 286 318 Z" fill="url(#pineMid)"/>
-          <path d="M180 142 L74 318 Q106 326 138 314 Q180 328 222 314 Q254 326 286 318 Z" fill="#0d3d33" opacity="0.32"/>
-
-          <path d="M180 76 L102 222 Q142 238 180 226 Q218 238 258 222 Z" fill="url(#pineTop)"/>
-
-          <!-- Snow dust accents on tips -->
-          <path d="M102 222 Q122 214 134 224" stroke="#e9f4ff" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.55"/>
-          <path d="M226 224 Q240 214 258 222" stroke="#e9f4ff" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.55"/>
-          <path d="M74 318 Q98 308 116 320" stroke="#e9f4ff" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.5"/>
-          <path d="M244 320 Q262 308 286 318" stroke="#e9f4ff" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.5"/>
-          <path d="M54 398 Q80 388 98 400" stroke="#e9f4ff" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.5"/>
-          <path d="M262 400 Q280 388 306 398" stroke="#e9f4ff" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.5"/>
-
-          <!-- Champagne Ribbon Garlands -->
-          <path d="M126 178 Q180 212 236 174" stroke="url(#goldRibbon)" stroke-width="4.5" fill="none" stroke-linecap="round" opacity="0.88"/>
-          <path d="M98 268 Q180 310 264 260" stroke="url(#goldRibbon)" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.85"/>
-          <path d="M72 356 Q180 402 290 348" stroke="url(#goldRibbon)" stroke-width="5.5" fill="none" stroke-linecap="round" opacity="0.82"/>
-
-          <!-- Garland Light Bulbs (updated via JS themes) -->
-          <g id="tree-lights" class="tree-lights"></g>
-        </svg>
-
-        <!-- Interactive Star Topper -->
-        <button id="tree-star" class="tree-star" type="button" aria-label="Ngôi sao đỉnh cây — Chạm để đổi màu đèn">
-          <svg viewBox="0 0 80 80" aria-hidden="true">
+          <svg id="christmas-tree" class="tree-svg" viewBox="0 0 400 500" role="img" aria-label="Cây thông Noel đọng tuyết lấp lánh">
             <defs>
-              <radialGradient id="starFill" cx="50%" cy="45%" r="55%">
-                <stop offset="0%" stop-color="#fffbe0"/>
-                <stop offset="50%" stop-color="#ffd76a"/>
-                <stop offset="100%" stop-color="#e89a2c"/>
+              <linearGradient id="pineTier1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#278c73"/>
+                <stop offset="55%" stop-color="#145c4b"/>
+                <stop offset="100%" stop-color="#0b382d"/>
+              </linearGradient>
+              <linearGradient id="pineTier2" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1f7b65"/>
+                <stop offset="55%" stop-color="#114f40"/>
+                <stop offset="100%" stop-color="#092f26"/>
+              </linearGradient>
+              <linearGradient id="pineTier3" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1b6f5b"/>
+                <stop offset="55%" stop-color="#0d4437"/>
+                <stop offset="100%" stop-color="#072720"/>
+              </linearGradient>
+              <linearGradient id="pineTier4" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#166250"/>
+                <stop offset="55%" stop-color="#0a392e"/>
+                <stop offset="100%" stop-color="#051f1a"/>
+              </linearGradient>
+              <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#3b2016"/>
+                <stop offset="48%" stop-color="#70402d"/>
+                <stop offset="100%" stop-color="#2f180f"/>
+              </linearGradient>
+              <linearGradient id="snowCapGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="70%" stop-color="#e4f0ff"/>
+                <stop offset="100%" stop-color="#b8d1f0"/>
+              </linearGradient>
+              <linearGradient id="goldRibbon" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#e8a93e"/>
+                <stop offset="50%" stop-color="#fff1bf"/>
+                <stop offset="100%" stop-color="#e09a34"/>
+              </linearGradient>
+              <radialGradient id="baseSnowPool" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                <stop offset="55%" stop-color="#cfe2ff" stop-opacity="0.65"/>
+                <stop offset="100%" stop-color="#a8c6f0" stop-opacity="0"/>
               </radialGradient>
             </defs>
-            <polygon points="40,4 49,28 75,30 55,47 61,73 40,59 19,73 25,47 5,30 31,28" fill="url(#starFill)" stroke="#fff7d6" stroke-width="2"/>
+
+            <!-- Soft Snow Cushion under Tree -->
+            <ellipse cx="200" cy="462" rx="178" ry="34" fill="url(#baseSnowPool)"/>
+
+            <!-- Trunk -->
+            <rect x="174" y="408" width="52" height="58" rx="8" fill="url(#trunkGrad)"/>
+
+            <!-- 4 Fluffy Scalloped Pine Tiers -->
+            <!-- Tier 4 (Bottom) -->
+            <path d="M200 264 L32 418 Q62 436 92 416 Q128 438 164 418 Q200 442 236 418 Q272 438 308 416 Q338 436 368 418 Z" fill="url(#pineTier4)"/>
+            <!-- Tier 3 -->
+            <path d="M200 194 L56 340 Q88 358 118 338 Q158 360 200 340 Q242 360 282 338 Q312 358 344 340 Z" fill="url(#pineTier3)"/>
+            <!-- Tier 2 -->
+            <path d="M200 128 L84 260 Q116 278 148 258 Q174 274 200 262 Q226 274 252 258 Q284 278 316 260 Z" fill="url(#pineTier2)"/>
+            <!-- Tier 1 (Top) -->
+            <path d="M200 58 L116 184 Q146 202 174 184 Q200 198 226 184 Q254 202 284 184 Z" fill="url(#pineTier1)"/>
+
+            <!-- Lush Snow Accumulation Caps on Pine Branches -->
+            <g class="tree-snow-caps" fill="url(#snowCapGrad)">
+              <!-- Tier 1 snow -->
+              <path d="M116 184 Q138 168 158 182 Q178 172 194 184 Q168 196 142 190 Q126 196 116 184 Z" opacity="0.92"/>
+              <path d="M208 184 Q228 170 250 182 Q268 170 284 184 Q266 196 242 190 Q222 196 208 184 Z" opacity="0.92"/>
+              <path d="M168 118 Q186 106 200 116 Q216 106 232 118 Q210 128 188 124 Z" opacity="0.88"/>
+              <!-- Tier 2 snow -->
+              <path d="M84 260 Q110 242 136 258 Q160 248 178 260 Q148 272 118 266 Q98 272 84 260 Z" opacity="0.93"/>
+              <path d="M222 260 Q246 244 270 258 Q294 244 316 260 Q294 273 266 266 Q242 272 222 260 Z" opacity="0.93"/>
+              <!-- Tier 3 snow -->
+              <path d="M56 340 Q86 320 114 338 Q138 326 164 340 Q130 354 96 346 Q74 352 56 340 Z" opacity="0.94"/>
+              <path d="M236 340 Q262 324 288 338 Q314 322 344 340 Q316 353 284 346 Q258 352 236 340 Z" opacity="0.94"/>
+              <!-- Tier 4 snow -->
+              <path d="M32 418 Q64 396 98 416 Q128 402 158 418 Q122 432 82 424 Q54 432 32 418 Z" opacity="0.96"/>
+              <path d="M242 418 Q272 400 302 416 Q334 398 368 418 Q336 432 300 424 Q268 432 242 418 Z" opacity="0.96"/>
+              <path d="M160 420 Q180 408 200 416 Q220 408 240 420 Q218 434 182 434 Z" opacity="0.9"/>
+            </g>
+
+            <!-- Champagne Garland Ribbons -->
+            <path d="M142 150 Q200 182 258 144" stroke="url(#goldRibbon)" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.9"/>
+            <path d="M114 228 Q200 268 288 220" stroke="url(#goldRibbon)" stroke-width="5.5" fill="none" stroke-linecap="round" opacity="0.88"/>
+            <path d="M84 306 Q200 356 318 298" stroke="url(#goldRibbon)" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.86"/>
+            <path d="M58 386 Q200 438 342 376" stroke="url(#goldRibbon)" stroke-width="6.5" fill="none" stroke-linecap="round" opacity="0.84"/>
+
+            <!-- Dynamic Twinkling Fairy Lights -->
+            <g id="tree-lights" class="tree-lights"></g>
           </svg>
-        </button>
 
-        <!-- 8 Interactive Baubles Layer -->
-        <div id="ornaments-layer" class="ornaments-layer"></div>
+          <!-- Interactive Star Topper -->
+          <button id="tree-star" class="tree-star" type="button" aria-label="Ngôi sao đỉnh cây — Chạm để đổi màu đèn">
+            <svg viewBox="0 0 80 80" aria-hidden="true">
+              <defs>
+                <radialGradient id="starFill" cx="50%" cy="45%" r="55%">
+                  <stop offset="0%" stop-color="#fffce6"/>
+                  <stop offset="50%" stop-color="#ffd96b"/>
+                  <stop offset="100%" stop-color="#e39428"/>
+                </radialGradient>
+              </defs>
+              <polygon points="40,3 49,28 76,30 55,47 62,74 40,59 18,74 25,47 4,30 31,28" fill="url(#starFill)" stroke="#fff7d6" stroke-width="2"/>
+            </svg>
+          </button>
 
-        <!-- Custom Placed Decorations Layer -->
-        <div id="custom-decor-layer" class="custom-decor-layer"></div>
+          <!-- 8 Interactive Baubles -->
+          <div id="ornaments-layer" class="ornaments-layer"></div>
 
-        <!-- Light theme badge -->
-        <div id="theme-badge" class="theme-badge">Đèn: Vàng Champagne</div>
+          <!-- Theme Indicator -->
+          <div id="theme-badge" class="theme-badge">Đèn: Vàng Champagne</div>
+        </div>
       </div>
 
-      <!-- Self-Decoration Toolbar -->
-      <div class="decor-panel glass-card">
-        <div class="decor-header">
-          <span class="decor-title">✨ Tự trang trí cây thông</span>
-          <div class="decor-actions">
-            <button id="decor-undo" class="icon-mini-btn" type="button" aria-label="Hoàn tác">↺</button>
-            <button id="decor-clear" class="icon-mini-btn" type="button" aria-label="Xóa trang trí thêm">✕</button>
-          </div>
-        </div>
-        <p class="decor-hint" id="decor-hint">Chọn một biểu tượng rồi chạm lên cây để gắn lên nhé</p>
-        <div class="decor-palette" id="decor-palette" role="group" aria-label="Chọn đồ trang trí">
-          <button class="decor-chip" type="button" data-icon="⭐">⭐ Sao</button>
-          <button class="decor-chip" type="button" data-icon="💖">💖 Tim</button>
-          <button class="decor-chip" type="button" data-icon="❄️">❄️ Tuyết</button>
-          <button class="decor-chip" type="button" data-icon="🎀">🎀 Nơ</button>
-          <button class="decor-chip" type="button" data-icon="🔔">🔔 Chuông</button>
-        </div>
+      <!-- Subtle Action Bar below Tree -->
+      <div class="tree-actions-bar">
+        <button id="burst-lanterns-btn" class="ghost-btn small-btn" type="button">🏮 Thả thêm đèn lời chúc</button>
+        <button id="shake-snow-btn" class="ghost-btn small-btn" type="button">❄ Rung tuyết rơi</button>
       </div>
     </section>
 
-    <!-- 3D Gift Boxes Section -->
-    <section class="gifts-section" aria-label="Ba hộp quà Giáng Sinh 3D">
-      <div class="section-heading">
-        <span class="section-kicker">Dưới gốc thông Noel</span>
-        <h2 class="section-title">3 Hộp Quà Bí Mật</h2>
-        <p class="section-desc">Chạm 2 lần hoặc vuốt ruy-băng hướng lên để mở từng hộp quà nhé</p>
-      </div>
-
-      <div class="gifts-grid">
-        <!-- Gift 1: Love Letter -->
-        <button class="gift-box gift-red" type="button" data-gift="letter" data-taps="0" aria-label="Hộp quà 1: Lá thư Giáng Sinh">
+    <!-- Single Centerpiece: Hand-written Love Letter (Only Gift Kept!) -->
+    <section class="letter-gift-section" aria-label="Lá thư tay dành tặng Trà My">
+      <div class="single-gift-card glass-card">
+        <button id="letter-gift-btn" class="gift-box gift-red single-gift-btn" type="button" aria-label="Mở lá thư tay dành tặng Trà My">
           <span class="gift-glow"></span>
           <span class="gift-3d">
             <span class="gift-lid">
@@ -281,75 +285,12 @@
               <span class="gift-icon">💌</span>
             </span>
           </span>
-          <span class="gift-label">Lá thư tay</span>
-          <span class="gift-state">Chạm mở (0/2)</span>
-        </button>
-
-        <!-- Gift 2: Scratch Voucher -->
-        <button class="gift-box gift-gold" type="button" data-gift="scratch" data-taps="0" aria-label="Hộp quà 2: Thẻ cào điều ước">
-          <span class="gift-glow"></span>
-          <span class="gift-3d">
-            <span class="gift-lid">
-              <span class="gift-bow">
-                <i class="bow-loop bow-left"></i>
-                <i class="bow-loop bow-right"></i>
-                <i class="bow-knot"></i>
-              </span>
-              <span class="lid-ribbon"></span>
-            </span>
-            <span class="gift-body">
-              <span class="body-ribbon-v"></span>
-              <span class="body-ribbon-h"></span>
-              <span class="gift-icon">🎟️</span>
-            </span>
+          <span class="single-gift-meta">
+            <span class="single-gift-kicker">Món quà duy nhất dưới gốc thông</span>
+            <span class="single-gift-title">Lá thư tay gửi Trà My</span>
+            <span class="single-gift-hint" id="gift-state-text">Chạm để mở phong bì 3D ✨</span>
           </span>
-          <span class="gift-label">Thẻ cào bí mật</span>
-          <span class="gift-state">Chạm mở (0/2)</span>
         </button>
-
-        <!-- Gift 3: Polaroid Deck -->
-        <button class="gift-box gift-emerald" type="button" data-gift="polaroid" data-taps="0" aria-label="Hộp quà 3: Bộ ảnh Polaroid">
-          <span class="gift-glow"></span>
-          <span class="gift-3d">
-            <span class="gift-lid">
-              <span class="gift-bow">
-                <i class="bow-loop bow-left"></i>
-                <i class="bow-loop bow-right"></i>
-                <i class="bow-knot"></i>
-              </span>
-              <span class="lid-ribbon"></span>
-            </span>
-            <span class="gift-body">
-              <span class="body-ribbon-v"></span>
-              <span class="body-ribbon-h"></span>
-              <span class="gift-icon">📸</span>
-            </span>
-          </span>
-          <span class="gift-label">Ảnh Polaroid</span>
-          <span class="gift-state">Chạm mở (0/2)</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- Sky Lantern Wish Section -->
-    <section class="lantern-section" aria-label="Thả đèn trời mang điều ước">
-      <div class="glass-card lantern-card">
-        <div class="lantern-preview-icon" aria-hidden="true">🏮</div>
-        <h2 class="section-title">Thả Đèn Trời Điều Ước</h2>
-        <p class="section-desc">Viết một điều ước nhỏ cho mùa Giáng Sinh năm nay rồi gửi lên bầu trời đầy sao cùng anh nhé</p>
-
-        <form id="wish-form" class="wish-form">
-          <label for="wish-input" class="sr-only">Điều ước Giáng Sinh của Trà My</label>
-          <textarea id="wish-input" class="wish-input" rows="2" maxlength="90" placeholder="Ví dụ: Năm mới bình an, luôn cười thật tươi và đi du lịch cùng nhau..." required></textarea>
-          <div id="wish-chips" class="wish-chips"></div>
-          <div class="wish-actions">
-            <button class="gold-btn wish-btn" type="submit">
-              <span>Thả đèn trời</span>
-              <span aria-hidden="true">✨</span>
-            </button>
-          </div>
-        </form>
-        <div class="wish-counter">Đã gửi lên bầu trời: <strong id="wish-count">0</strong> điều ước</div>
       </div>
     </section>
 
@@ -360,7 +301,7 @@
     </footer>
   </main>
 
-  <!-- Modal 1: Ornament Sweet Message -->
+  <!-- Modal: Ornament Sweet Message -->
   <div id="ornament-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="ornament-modal-title" hidden>
     <div class="modal-backdrop" data-close></div>
     <div class="modal-card glass-card ornament-card">
@@ -373,7 +314,7 @@
     </div>
   </div>
 
-  <!-- Modal 2: 3D Envelope & Typewriter Letter -->
+  <!-- Modal: 3D Envelope & Typewriter Letter -->
   <div id="letter-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="letter-title" hidden>
     <div class="modal-backdrop" data-close></div>
     <div class="modal-card letter-modal-wrap">
@@ -395,59 +336,6 @@
       <div class="letter-controls">
         <button id="replay-letter-btn" class="ghost-btn" type="button">Đọc lại hiệu ứng gõ</button>
         <button class="gold-btn" type="button" data-close>Cất thư vào tim</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal 3: Scratch Card Voucher -->
-  <div id="scratch-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="scratch-title" hidden>
-    <div class="modal-backdrop" data-close></div>
-    <div class="modal-card glass-card scratch-modal-card">
-      <button class="modal-close" type="button" data-close aria-label="Đóng thẻ cào">✕</button>
-      <div class="modal-badge">Voucher Đặc Biệt</div>
-      <h3 id="scratch-title" class="modal-title">Thẻ Cào Điều Ước</h3>
-      <p class="scratch-sub">Dùng ngón tay cào lớp nhũ bạc bên dưới để nhận quà bí mật nhé!</p>
-
-      <div class="scratch-box" id="scratch-box">
-        <div class="scratch-prize">
-          <span class="prize-pill" id="prize-badge">GOLDEN TICKET</span>
-          <h4 class="prize-title" id="prize-title">Món quà Giáng Sinh</h4>
-          <p class="prize-detail" id="prize-detail"></p>
-          <div class="prize-meta">
-            <span id="prize-code">NOEL-TRAMY-2026</span>
-            <span id="prize-footer">Hạn dùng: Mãi mãi</span>
-          </div>
-        </div>
-        <canvas id="scratch-canvas"></canvas>
-      </div>
-
-      <div class="scratch-progress-row">
-        <span>Đã cào: <strong id="scratch-percent">0%</strong></span>
-        <div class="scratch-btn-group">
-          <button id="scratch-reset-btn" class="ghost-btn small-btn" type="button">Cào lại</button>
-          <button id="scratch-reveal-btn" class="gold-btn small-btn" type="button">Mở hết ✨</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal 4: Polaroid Swipe Deck -->
-  <div id="polaroid-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="polaroid-title" hidden>
-    <div class="modal-backdrop" data-close></div>
-    <div class="modal-card glass-card polaroid-modal-card">
-      <button class="modal-close" type="button" data-close aria-label="Đóng bộ ảnh">✕</button>
-      <div class="modal-badge">Kỷ Niệm Đẹp</div>
-      <h3 id="polaroid-title" class="modal-title">Bộ Ảnh Polaroid</h3>
-      <p class="scratch-sub">Vuốt trái hoặc phải trên tấm ảnh để lật xem nhé</p>
-
-      <div class="polaroid-deck-wrap">
-        <div id="polaroid-deck" class="polaroid-deck"></div>
-      </div>
-
-      <div class="polaroid-controls">
-        <button id="polaroid-prev" class="icon-round-btn" type="button" aria-label="Ảnh trước">‹</button>
-        <span id="polaroid-counter" class="polaroid-counter">1 / 4</span>
-        <button id="polaroid-next" class="icon-round-btn" type="button" aria-label="Ảnh tiếp theo">›</button>
       </div>
     </div>
   </div>
